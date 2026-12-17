@@ -1,0 +1,17 @@
+=== Phase 1 Tiny Pilot started at 2026-12-17T15:43:05Z ===
+Prepared pilot cohort: 8 events -> 24 circuit rows (8 R, 8 C, 8 N), n_feat=84, shots=1024
+Key #1 authenticated | consumed_before=0.0s | remaining_before=600.0s | hard_cap=510.0s
+Backend: ibm_fez | operational=True | pending_jobs=0
+129q chain chosen (score=7.1968, calibration=2026-12-17 17:20:37+02:00) | CZs=3072, depth=48
+Saved pilot/calibration_pilot.json
+SUBMITTED 1 job to ibm_fez | job_id=dci066ss3rfc73b8q2q0 | submit_utc=2026-12-17T15:43:19Z
+[2026-12-17T15:43:21Z] Job dci066ss3rfc73b8q2q0 status: QUEUED
+[2026-12-17T15:43:32Z] Job dci066ss3rfc73b8q2q0 status: RUNNING
+[2026-12-17T15:44:53Z] Job dci066ss3rfc73b8q2q0 status: DONE
+COLLECTED job dci066ss3rfc73b8q2q0 | job_usage_s=33.00s | Key #1 consumed_after=33.0s | remaining_after=567.0s
+Computed exact noiseless PauliProp for 8 events in 286.48s (max dropped weight=9.19e-04)
+Live ibm_fez vs noiseless overall correlation: R=0.9246 | C=0.9229
+Null arm within-job median SD=0.0277 vs shot_sd=0.0312 (ratio=0.888)
+Measured pilot cost: 1.375 s/row (33.00s for 24 rows)
+Remaining safe budget (<= 510s/key): Key1=477.0s, Key2=510.0s, Key3=510.0s | Total=1497.0s
+=== Phase 1 Tiny Pilot completed cleanly ===

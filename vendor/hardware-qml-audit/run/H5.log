@@ -1,0 +1,31 @@
+=== H5_analysis execution started at 2026-12-17T14:30:14 ===
+
+[START 14:30:19] Cell 1 (H5. Analysis against the pre-registration)
+[DONE    0.08s] Cell 1 (H5. Analysis against the pre-registration)
+
+[START 14:30:19] Cell 2 (H5. Analysis against the pre-registration)
+[DONE    4.65s] Cell 2 (H5. Analysis against the pre-registration)
+repository folder: D:\Adham NU docs\Grad\Faryad\code
+
+[START 14:30:24] Cell 4 (H5.1 Collected rows)
+[DONE    0.08s] Cell 4 (H5.1 Collected rows)
+{'C': 1000, 'N': 1000, 'R': 1000} | sessions collected: [np.int64(1), np.int64(2), np.int64(3), np.int64(4), np.int64(5), np.int64(6), np.int64(7), np.int64(8)]
+
+[START 14:30:24] Cell 6 (H5.2 Fingerprints)
+[DONE    0.08s] Cell 6 (H5.2 Fingerprints)
+          within-job sd / shot sd  sigma_job (median over features)  sigma_day (median over features)  features with sigma_day > 1
+null arm                    0.983                             0.395                             0.291                        0.127
+
+[START 14:30:24] Cell 8 (H5.3 Device against noiseless (R arm))
+[DONE    0.06s] Cell 8 (H5.3 Device against noiseless (R arm))
+signal retained per qubit, median 0.738; feature correlation across events, median 0.392; overall correlation 0.923
+
+[START 14:30:24] Cell 10 (H5.4 Primary endpoints (blinding 0 days))
+[DONE  1493.50s] Cell 10 (H5.4 Primary endpoints (blinding 0 days))
+pooled AUC: {'R': 0.557, 'C': 0.559, 'N': 0.511, 'classical': 0.578}
+                     endpoint  estimate            95% CI  test events  declared
+0  1. AUC(R) - AUC(classical)    -0.020  -0.084 to +0.042          640     False
+1          2. AUC(C) - AUC(R)     0.002  -0.062 to +0.066          640     False
+2             3. AUC(N) - 0.5     0.011  -0.037 to +0.057          640     False
+
+[START 14:55:18] Cell 12 (H5.5 Secondary: noiseless and blinding windows)

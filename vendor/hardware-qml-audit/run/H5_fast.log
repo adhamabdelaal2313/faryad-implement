@@ -1,0 +1,14 @@
+=== H5_fast (H5.5 + H5.6 + H5.7) started at 2026-12-17T15:02:44 ===
+
+--- Step 1: Idle steady-state benchmark (360 x 387, full 3-fold FAST grid) ---
+Mode A (840M GPU + hist, BT.N_JOBS=1): 31.13s / block
+Mode B (Multi-core CPU + hist, BT.N_JOBS=-1): 18.67s / block
+Selected mode: cpu_multicore (18.67s/block; rough ETA for ~308 blocks: ~95.9 min)
+Loaded R: {'C': 1000, 'N': 1000, 'R': 1000} across sessions [np.int64(1), np.int64(2), np.int64(3), np.int64(4), np.int64(5), np.int64(6), np.int64(7), np.int64(8)]
+
+--- Step 2: H5.5 Secondary (noiseless + blinding 0, 1, 2 days) ---
+[H5.5] input=classical blind=0d | pooled_auc=0.5780 median_day=0.6018 n=640 (140.7s)
+[H5.5] input=classical blind=1d | pooled_auc=0.5845 median_day=0.6079 n=480 (95.4s)
+[H5.5] input=classical blind=2d | pooled_auc=0.5523 median_day=0.5463 n=360 (74.1s)
+[H5.5] input=noiseless blind=0d | pooled_auc=0.5909 median_day=0.6268 n=640 (282.5s)
+[H5.5] input=noiseless blind=1d | pooled_auc=0.5848 median_day=0.6082 n=480 (220.1s)

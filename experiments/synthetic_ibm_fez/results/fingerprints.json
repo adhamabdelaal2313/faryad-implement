@@ -1,0 +1,16 @@
+{
+  "fingerprints_N": {
+    "within_job_sd_over_shot_sd": 0.9780323489061441,
+    "sigma_job_median": 0.38538030635462583,
+    "sigma_day_median": 0.07898274246708074,
+    "features_sigma_day_gt_1": 0.023255813953488372
+  },
+  "fidelity_R": {
+    "signal_kept_slope_median": 0.5974078011198044,
+    "corr_with_noiseless_median": 0.3552355756658948,
+    "corr_shot_noise_ceiling_median": 0.3666640453015622,
+    "residual_sd_over_shot_sd_median": 1.0122147942839574,
+    "overall_corr_R": 0.9260489385588379,
+    "n_active_features": 387
+  }
+}

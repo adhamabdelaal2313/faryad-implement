@@ -1,0 +1,81 @@
+
+=== Phase 2 Live Hardware Run started at 2026-12-17T15:56:11Z ===
+Cohort ready: 320 events (days 0..7, pos_rate=0.4188), schedule=960 rows across 16 jobs
+Key #1 OK | ibm_fez operational=True, pending=1 | consumed=33.0s, remaining=567.0s
+Key #2 OK | ibm_fez operational=True, pending=1 | consumed=0.0s, remaining=600.0s
+Key #3 OK | ibm_fez operational=True, pending=1 | consumed=0.0s, remaining=600.0s
+129q ISA built: CZs=3072, depth=48
+[Round 1] SUBMITTED s1_j0 on Key #1 | job_id=dci0cfkf4m3s73ccjjhg | rows=60 | consumed_before=33.0s | 2026-12-17T15:56:44Z
+[Round 1] SUBMITTED s1_j1 on Key #2 | job_id=dci0cgm3bgfs73dmqqpg | rows=60 | consumed_before=0.0s | 2026-12-17T15:56:46Z
+[Round 1] SUBMITTED s2_j0 on Key #3 | job_id=dci0chm3bgfs73dmqqrg | rows=60 | consumed_before=0.0s | 2026-12-17T15:56:53Z
+[2026-12-17T15:56:55Z] s1_j0 (dci0cfkf4m3s73ccjjhg): RUNNING
+[2026-12-17T15:56:55Z] s1_j1 (dci0cgm3bgfs73dmqqpg): RUNNING
+[2026-12-17T15:56:55Z] s2_j0 (dci0chm3bgfs73dmqqrg): QUEUED
+[2026-12-17T15:57:06Z] s2_j0 (dci0chm3bgfs73dmqqrg): RUNNING
+[2026-12-17T15:59:19Z] s1_j0 (dci0cfkf4m3s73ccjjhg): DONE
+COLLECTED s1_j0 (Key #1) | job_usage=66.00s | Key #1 consumed_after=99.0s (rem=501.0s)
+[2026-12-17T16:00:37Z] s1_j1 (dci0cgm3bgfs73dmqqpg): DONE
+COLLECTED s1_j1 (Key #2) | job_usage=66.00s | Key #2 consumed_after=66.0s (rem=534.0s)
+[2026-12-17T16:01:42Z] s2_j0 (dci0chm3bgfs73dmqqrg): DONE
+COLLECTED s2_j0 (Key #3) | job_usage=66.00s | Key #3 consumed_after=66.0s (rem=534.0s)
+[Round 2] SUBMITTED s2_j1 on Key #1 | job_id=dci0eqe3bgfs73dmqt5g | rows=60 | consumed_before=99.0s | 2026-12-17T16:01:44Z
+[Round 2] SUBMITTED s3_j0 on Key #2 | job_id=dci0er63bgfs73dmqt6g | rows=60 | consumed_before=66.0s | 2026-12-17T16:01:47Z
+[Round 2] SUBMITTED s3_j1 on Key #3 | job_id=dci0erm3bgfs73dmqt7g | rows=60 | consumed_before=66.0s | 2026-12-17T16:01:49Z
+[2026-12-17T16:01:51Z] s2_j1 (dci0eqe3bgfs73dmqt5g): RUNNING
+[2026-12-17T16:01:51Z] s3_j0 (dci0er63bgfs73dmqt6g): RUNNING
+[2026-12-17T16:01:51Z] s3_j1 (dci0erm3bgfs73dmqt7g): RUNNING
+[2026-12-17T16:04:15Z] s2_j1 (dci0eqe3bgfs73dmqt5g): DONE
+COLLECTED s2_j1 (Key #1) | job_usage=66.00s | Key #1 consumed_after=165.0s (rem=435.0s)
+[2026-12-17T16:05:21Z] s3_j0 (dci0er63bgfs73dmqt6g): DONE
+COLLECTED s3_j0 (Key #2) | job_usage=66.00s | Key #2 consumed_after=132.0s (rem=468.0s)
+[2026-12-17T16:06:36Z] s3_j1 (dci0erm3bgfs73dmqt7g): DONE
+COLLECTED s3_j1 (Key #3) | job_usage=66.00s | Key #3 consumed_after=132.0s (rem=468.0s)
+[Round 3] SUBMITTED s4_j0 on Key #1 | job_id=dci0h49kg2os73eiqmpg | rows=60 | consumed_before=165.0s | 2026-12-17T16:06:39Z
+[Round 3] SUBMITTED s4_j1 on Key #2 | job_id=dci0h563bgfs73dmqvt0 | rows=60 | consumed_before=132.0s | 2026-12-17T16:06:42Z
+[Round 3] SUBMITTED s5_j0 on Key #3 | job_id=dci0h5hkg2os73eiqmr0 | rows=60 | consumed_before=132.0s | 2026-12-17T16:06:45Z
+[2026-12-17T16:06:46Z] s4_j0 (dci0h49kg2os73eiqmpg): RUNNING
+[2026-12-17T16:06:47Z] s4_j1 (dci0h563bgfs73dmqvt0): RUNNING
+[2026-12-17T16:06:47Z] s5_j0 (dci0h5hkg2os73eiqmr0): RUNNING
+[2026-12-17T16:09:39Z] s4_j0 (dci0h49kg2os73eiqmpg): DONE
+COLLECTED s4_j0 (Key #1) | job_usage=66.00s | Key #1 consumed_after=231.0s (rem=369.0s)
+[2026-12-17T16:10:48Z] s4_j1 (dci0h563bgfs73dmqvt0): DONE
+COLLECTED s4_j1 (Key #2) | job_usage=66.00s | Key #2 consumed_after=198.0s (rem=402.0s)
+[2026-12-17T16:11:53Z] s5_j0 (dci0h5hkg2os73eiqmr0): DONE
+COLLECTED s5_j0 (Key #3) | job_usage=66.00s | Key #3 consumed_after=198.0s (rem=402.0s)
+[Round 4] SUBMITTED s5_j1 on Key #1 | job_id=dci0jj9kg2os73eiqq4g | rows=60 | consumed_before=231.0s | 2026-12-17T16:11:55Z
+[Round 4] SUBMITTED s6_j0 on Key #2 | job_id=dci0jk63bgfs73dmr3kg | rows=60 | consumed_before=198.0s | 2026-12-17T16:11:58Z
+[Round 4] SUBMITTED s6_j1 on Key #3 | job_id=dci0jkcf4m3s73ccjsag | rows=60 | consumed_before=198.0s | 2026-12-17T16:12:00Z
+[2026-12-17T16:12:02Z] s5_j1 (dci0jj9kg2os73eiqq4g): RUNNING
+[2026-12-17T16:12:02Z] s6_j0 (dci0jk63bgfs73dmr3kg): RUNNING
+[2026-12-17T16:12:02Z] s6_j1 (dci0jkcf4m3s73ccjsag): QUEUED
+[2026-12-17T16:12:13Z] s6_j1 (dci0jkcf4m3s73ccjsag): RUNNING
+[2026-12-17T16:14:23Z] s5_j1 (dci0jj9kg2os73eiqq4g): DONE
+COLLECTED s5_j1 (Key #1) | job_usage=66.00s | Key #1 consumed_after=297.0s (rem=303.0s)
+[2026-12-17T16:15:39Z] s6_j0 (dci0jk63bgfs73dmr3kg): DONE
+COLLECTED s6_j0 (Key #2) | job_usage=66.00s | Key #2 consumed_after=264.0s (rem=336.0s)
+[2026-12-17T16:16:43Z] s6_j1 (dci0jkcf4m3s73ccjsag): DONE
+COLLECTED s6_j1 (Key #3) | job_usage=66.00s | Key #3 consumed_after=264.0s (rem=336.0s)
+[Round 5] SUBMITTED s7_j0 on Key #1 | job_id=dci0lru3bgfs73dmr7lg | rows=60 | consumed_before=297.0s | 2026-12-17T16:16:46Z
+[Round 5] SUBMITTED s7_j1 on Key #2 | job_id=dci0lsm3bgfs73dmr7o0 | rows=60 | consumed_before=264.0s | 2026-12-17T16:16:48Z
+[Round 5] SUBMITTED s8_j0 on Key #3 | job_id=dci0lt1kg2os73eiqu60 | rows=60 | consumed_before=264.0s | 2026-12-17T16:16:51Z
+[2026-12-17T16:16:52Z] s7_j0 (dci0lru3bgfs73dmr7lg): RUNNING
+[2026-12-17T16:16:53Z] s7_j1 (dci0lsm3bgfs73dmr7o0): RUNNING
+[2026-12-17T16:16:53Z] s8_j0 (dci0lt1kg2os73eiqu60): RUNNING
+[2026-12-17T16:19:35Z] s7_j0 (dci0lru3bgfs73dmr7lg): DONE
+COLLECTED s7_j0 (Key #1) | job_usage=66.00s | Key #1 consumed_after=363.0s (rem=237.0s)
+[2026-12-17T16:20:51Z] s7_j1 (dci0lsm3bgfs73dmr7o0): DONE
+COLLECTED s7_j1 (Key #2) | job_usage=66.00s | Key #2 consumed_after=330.0s (rem=270.0s)
+[2026-12-17T16:22:06Z] s8_j0 (dci0lt1kg2os73eiqu60): DONE
+COLLECTED s8_j0 (Key #3) | job_usage=66.00s | Key #3 consumed_after=330.0s (rem=270.0s)
+[Round 6] SUBMITTED s8_j1 on Key #2 | job_id=dci0occs3rfc73b8qplg | rows=60 | consumed_before=330.0s | 2026-12-17T16:22:08Z
+[2026-12-17T16:22:10Z] s8_j1 (dci0occs3rfc73b8qplg): QUEUED
+[2026-12-17T16:22:20Z] s8_j1 (dci0occs3rfc73b8qplg): RUNNING
+[2026-12-17T16:27:38Z] s8_j1 (dci0occs3rfc73b8qplg): DONE
+COLLECTED s8_j1 (Key #2) | job_usage=66.00s | Key #2 consumed_after=396.0s (rem=204.0s)
+
+=== Phase 2 Final Usage Summary Across All 3 Keys ===
+  Key #1: consumed=363.0s (6.05 min) | remaining=237.0s (3.95 min) | under_10m_cap=True
+  Key #2: consumed=396.0s (6.60 min) | remaining=204.0s (3.40 min) | under_10m_cap=True
+  Key #3: consumed=330.0s (5.50 min) | remaining=270.0s (4.50 min) | under_10m_cap=True
+Total QPU time consumed across all 3 keys (incl. Phase 1 pilot): 1089.0s (18.15 min)
+=== Phase 2 Live Hardware Run finished cleanly at 2026-12-17T16:27:43Z ===

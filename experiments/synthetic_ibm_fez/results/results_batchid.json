@@ -1,0 +1,80 @@
+{
+  "job_within_session": [
+    {
+      "rows": "N arm, hardware",
+      "median_job_auc": 1.0,
+      "per_session_aucs": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "sessions_p_lt_05": 8
+    },
+    {
+      "rows": "R arm, hardware",
+      "median_job_auc": 1.0,
+      "per_session_aucs": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "sessions_p_lt_05": 8
+    },
+    {
+      "rows": "R arm, classical (control)",
+      "median_job_auc": 0.42500000000000004,
+      "per_session_aucs": [
+        0.4625,
+        0.625,
+        0.5,
+        0.6125,
+        0.3625,
+        0.3875,
+        0.3375,
+        0.375
+      ],
+      "sessions_p_lt_05": 0
+    }
+  ],
+  "session_8way": [
+    {
+      "rows": "N arm, hardware",
+      "accuracy": 1.0,
+      "chance": 0.1259,
+      "p": 0.005
+    },
+    {
+      "rows": "R arm, hardware",
+      "accuracy": 1.0,
+      "chance": 0.1274,
+      "p": 0.005
+    },
+    {
+      "rows": "R arm, classical (control)",
+      "accuracy": 0.1312,
+      "chance": 0.1254,
+      "p": 0.4478
+    }
+  ],
+  "job_diff_mean_corr_across_sessions": -0.0397,
+  "job_separation_d_prime": [
+    21.6,
+    25.2,
+    20.8,
+    23.6,
+    23.5,
+    21.6,
+    20.1,
+    18.9
+  ]
+}

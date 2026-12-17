@@ -1,0 +1,152 @@
+=== Phase 3 Analysis started at 2026-12-17T21:59:17Z | root=/content/phase3_work ===
+
+[Step 1/6] Exact noiseless PQFM simulation (320 events x 129 qubits)...
+LightCone check (2 events): max_cone=16, time=30.62s, max|LC - PP|=2.87e-06
+CUDA GPU verified (NVIDIA L4): max|CUDA - LC|=4.00e-15
+  Noiseless CUDA progress: 20/129 qubits (41.6s)
+  Noiseless CUDA progress: 40/129 qubits (102.9s)
+  Noiseless CUDA progress: 60/129 qubits (164.2s)
+  Noiseless CUDA progress: 80/129 qubits (225.5s)
+  Noiseless CUDA progress: 100/129 qubits (286.8s)
+  Noiseless CUDA progress: 120/129 qubits (348.1s)
+  Noiseless CUDA progress: 129/129 qubits (354.9s)
+Computed noiseless_320 in 354.88s (max_cone=16)
+Saved /content/phase3_work/synth_ibm_audit/noiseless_320.npy
+Loaded live hardware table R: {'C': 320, 'N': 320, 'R': 320} across 16 jobs
+
+[Step 2/6] Fingerprints & signal retention vs noiseless...
+H5.2 Fingerprints: {'within_job_sd_over_shot_sd': 0.9780323489061441, 'sigma_job_median': 0.38538030635462583, 'sigma_day_median': 0.07898274246708074, 'features_sigma_day_gt_1': 0.023255813953488372}
+H6.1 Fidelity vs noiseless: {'signal_kept_slope_median': 0.5974078011198044, 'corr_with_noiseless_median': 0.3552355756658948, 'corr_shot_noise_ceiling_median': 0.3666640453015622, 'residual_sd_over_shot_sd_median': 1.0122147942839574, 'overall_corr_R': 0.9260489385588379, 'n_active_features': 387}
+
+[Step 3/6] H5.4 & H5.5 Rolling Backtests (0, 1, 2-day blinding)...
+
+--- 0-Day Blind AUCs ---
+          arm    auc     lo     hi   n
+    classical 0.7104 0.6342 0.7786 203
+    noiseless 0.7067 0.6343 0.7737 203
+            R 0.5567 0.4743 0.6327 203
+            C 0.5187 0.4403 0.5948 203
+            N 0.4850 0.4042 0.5680 203
+classical + R 0.6289 0.5459 0.7053 203
+
+--- Primary & Paired Endpoints ---
+                              endpoint  estimate      lo      hi           95% CI  test events  declared
+            1. AUC(R) - AUC(classical)   -0.1537 -0.2580 -0.0567 -0.258 to -0.057          203     False
+                    2. AUC(C) - AUC(R)   -0.0380 -0.1432  0.0658 -0.143 to +0.066          203     False
+                       3. AUC(N) - 0.5   -0.0150 -0.0958  0.0680 -0.096 to +0.068          203     False
+    4. AUC(noiseless) - AUC(classical)   -0.0036 -0.0774  0.0671 -0.077 to +0.067          203     False
+5. AUC(classical + R) - AUC(classical)   -0.0814 -0.1703  0.0087 -0.170 to +0.009          203     False
+
+--- Blinding Windows (0, 1, 2 days) ---
+    input  blind_days  pooled_auc  median_day_auc   n
+classical           0      0.7104          0.7457 203
+classical           1      0.5523          0.6262 151
+classical           2      0.6397          0.6431 112
+noiseless           0      0.7067          0.7166 203
+noiseless           1      0.5221          0.6024 151
+noiseless           2      0.7245          0.7157 112
+        R           0      0.5567          0.5449 203
+        R           1      0.5205          0.5776 151
+        R           2      0.5931          0.5882 112
+        C           0      0.5187          0.4936 203
+        C           1      0.5232          0.5701 151
+        C           2      0.5866          0.6200 112
+        N           0      0.4850          0.4244 203
+        N           1      0.5690          0.5659 151
+        N           2      0.4744          0.4870 112
+
+[Step 4/6] H6.2 Batch Identifiability...
+{
+  "job_within_session": [
+    {
+      "rows": "N arm, hardware",
+      "median_job_auc": 1.0,
+      "per_session_aucs": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "sessions_p_lt_05": 8
+    },
+    {
+      "rows": "R arm, hardware",
+      "median_job_auc": 1.0,
+      "per_session_aucs": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "sessions_p_lt_05": 8
+    },
+    {
+      "rows": "R arm, classical (control)",
+      "median_job_auc": 0.42500000000000004,
+      "per_session_aucs": [
+        0.4625,
+        0.625,
+        0.5,
+        0.6125,
+        0.3625,
+        0.3875,
+        0.3375,
+        0.375
+      ],
+      "sessions_p_lt_05": 0
+    }
+  ],
+  "session_8way": [
+    {
+      "rows": "N arm, hardware",
+      "accuracy": 1.0,
+      "chance": 0.1259,
+      "p": 0.005
+    },
+    {
+      "rows": "R arm, hardware",
+      "accuracy": 1.0,
+      "chance": 0.1274,
+      "p": 0.005
+    },
+    {
+      "rows": "R arm, classical (control)",
+      "accuracy": 0.1312,
+      "chance": 0.1254,
+      "p": 0.4478
+    }
+  ],
+  "job_diff_mean_corr_across_sessions": -0.0397,
+  "job_separation_d_prime": [
+    21.6,
+    25.2,
+    20.8,
+    23.6,
+    23.5,
+    21.6,
+    20.1,
+    18.9
+  ]
+}
+
+[Step 5/6] H6.3 Standard vs Job-Purged Null Replay...
+submission order   backtest   AUC    lo    hi         95% CI   n
+          random   standard 0.529 0.451 0.609 0.451 to 0.609 203
+          random job-purged 0.538 0.454 0.621 0.454 to 0.621 190
+   chronological   standard 0.485 0.404 0.568 0.404 to 0.568 203
+   chronological job-purged 0.510 0.433 0.593 0.433 to 0.593 190
+      by outcome   standard 0.706 0.637 0.774 0.637 to 0.774 203
+      by outcome job-purged 0.398 0.321 0.478 0.321 to 0.478 190
+
+[Step 6/6] Rendering 300-DPI figures...
+
+Saved figures and CSVs to /content/phase3_work/synth_ibm_audit/results
+=== Phase 3 Analysis finished cleanly in 824.1s ===

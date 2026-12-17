@@ -1,0 +1,34 @@
+=== Phase 0 Check started at 2026-12-17T17:39:57 ===
+Mode: READ-ONLY IBM check + local classical ML baseline (0.0 QPU seconds used)
+
+Loaded synthetic dataset: shape=(4136, 84), days=0..19, pos_rate=0.4441
+Converted float days -> t_ms: min=390795, max=1727742258, strictly_monotonic=True
+Full 4,136-row 5-fold CV AUC: LR(C=1)=0.8048 | XGB(d=3)=0.8057
+400-event 8-day rolling backtest (n_train=144, block=16, blind=0d): pooled_auc=0.7315, median_day_auc=0.7258, test_n=256, cohort_pos_rate=0.4275 (22.0s)
+
+=== IBM Quantum Read-Only Key & Backend Check (0 QPU seconds spent) ===
+Found 3 API keys in api ibm.txt (secrets strictly redacted).
+
+--- Key #1 ---
+  Auth OK via channel='ibm_quantum_platform'
+  Usage info: {"instance_id": "crn:v1:bluemix:public:quantum-computing:us-east:a/0c9e67f31f4b4f2ab963744d3c676933:c5443b15-c891-4fc6-bd08-577180d2f424::", "plan_id": "850b21a7-71de-4e53-9441-1abdd202f35d", "usage_consumed_seconds": 0, "usage_consumed_ru": 0, "usage_period": {"start_time": "2026-11-19T15:40:36.402Z", "end_time": "2026-12-17T15:40:36.402Z"}, "usage_limit_seconds": 600, "usage_limit_ru": 10, "usage_limit_reached": false, "usage_remaining_seconds": 600}
+  Operational QPUs (2):
+    - ibm_fez            | 156 qubits | Heron 2 | pending_jobs=0
+    - ibm_kingston       | 156 qubits | Heron 2 | pending_jobs=2
+  Read-only 129q chain check on ibm_fez: 1 candidate chains fit, best score=7.1968
+
+--- Key #2 ---
+  Auth OK via channel='ibm_quantum_platform'
+  Usage info: {"instance_id": "crn:v1:bluemix:public:quantum-computing:us-east:a/fdcd280623114af9a0072672e20f01a7:5c4511a2-3786-4bab-9ba3-cc5e34458365::", "plan_id": "850b21a7-71de-4e53-9441-1abdd202f35d", "usage_consumed_seconds": 0, "usage_consumed_ru": 0, "usage_period": {"start_time": "2026-11-19T15:40:50.021Z", "end_time": "2026-12-17T15:40:50.021Z"}, "usage_limit_seconds": 600, "usage_limit_ru": 10, "usage_limit_reached": false, "usage_remaining_seconds": 600}
+  Operational QPUs (2):
+    - ibm_fez            | 156 qubits | Heron 2 | pending_jobs=0
+    - ibm_kingston       | 156 qubits | Heron 2 | pending_jobs=2
+
+--- Key #3 ---
+  Auth OK via channel='ibm_quantum_platform'
+  Usage info: {"instance_id": "crn:v1:bluemix:public:quantum-computing:us-east:a/3f1d91785ae74853866aceaf66627a7c:09c4804e-6d02-4d0a-9d42-6570374dbcaa::", "plan_id": "850b21a7-71de-4e53-9441-1abdd202f35d", "usage_consumed_seconds": 0, "usage_consumed_ru": 0, "usage_period": {"start_time": "2026-11-19T15:41:01.957Z", "end_time": "2026-12-17T15:41:01.957Z"}, "usage_limit_seconds": 600, "usage_limit_ru": 10, "usage_limit_reached": false, "usage_remaining_seconds": 600}
+  Operational QPUs (2):
+    - ibm_fez            | 156 qubits | Heron 2 | pending_jobs=0
+    - ibm_kingston       | 156 qubits | Heron 2 | pending_jobs=2
+
+=== Phase 0 Check finished cleanly at 2026-12-17T17:41:06 ===

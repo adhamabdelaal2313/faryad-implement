@@ -1,0 +1,9 @@
+submission order,backtest,AUC,95% CI
+random,standard,0.512,0.463 to 0.560
+random,job-purged,0.469,0.419 to 0.519
+chronological,standard,0.511,0.463 to 0.557
+chronological,job-purged,0.508,0.458 to 0.554
+by symbol,standard,0.517,0.470 to 0.564
+by symbol,job-purged,0.456,0.408 to 0.504
+by outcome,standard,0.778,0.741 to 0.812
+by outcome,job-purged,0.514,0.468 to 0.562

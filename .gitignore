@@ -1,0 +1,30 @@
+# Never commit IBM Quantum credentials or secrets
+api ibm.txt
+*api*.txt
+*.key
+*.pem
+.env
+*.env
+qiskit-ibm.json
+.qiskit/
+
+# Large local Zenodo archives and Colab bundle/result zips
+downloads/
+*.zip
+
+# Upstream Zenodo bulk outputs inside vendor/ (keep results_* and chains129.json)
+vendor/hardware-qml-audit/outputs/hardware/
+vendor/hardware-qml-audit/outputs/*.csv
+vendor/hardware-qml-audit/outputs/*.npy
+vendor/hardware-qml-audit/outputs/*.json
+!vendor/hardware-qml-audit/outputs/results_*.csv
+!vendor/hardware-qml-audit/outputs/results_*.json
+!vendor/hardware-qml-audit/outputs/chains129.json
+
+# Python / Jupyter / OS artifacts
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+.DS_Store
+Thumbs.db
