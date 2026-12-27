@@ -1,0 +1,190 @@
+% Compile in this directory with XeLaTeX or Tectonic.
+\documentclass[conference]{IEEEtran}
+\usepackage{mathptmx}
+\usepackage[no-math]{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
+\usepackage{amsmath,graphicx,booktabs,cite}
+\emergencystretch=1em
+\begin{document}
+\title{Projected Quantum Features for Synthetic RFQ Fill Prediction Using 129 Qubits on IBM Fez}
+\author{\IEEEauthorblockN{Anonymous authors}}
+\maketitle
+\begin{abstract}
+We measured projected quantum features for 480 synthetic requests for quote using eight IBM Fez jobs. Each request supplied 84 inputs and yielded 387 single-qubit expectation values. On 290 matched out-of-sample predictions, the original inputs achieved an area under the receiver operating characteristic curve of 0.7605. An approximate noiseless projection achieved 0.7667, the measured projection 0.6126, and the combined inputs 0.7302. For 290 of 387 features, measurement uncertainty exceeded the simulated variation between requests. A classifier identified the originating job for every held-out row. Removing estimated job offsets did not recover predictive performance. Finite sampling reproduced part of the decline under a fixed classifier. The observations cannot isolate a single physical cause for the remaining difference.
+\end{abstract}
+\begin{IEEEkeywords}
+projected quantum feature maps, fill probability, quantum machine learning, measurement noise, batch effects
+\end{IEEEkeywords}
+
+\section{Introduction}
+A dealer responding to a request for quote (RFQ) must estimate whether a client will accept a price. One approach encodes market inputs in a quantum circuit and uses measurements as features for a classical learner \cite{ciceri}. Its performance depends on which differences between requests survive measurement and how requests are assigned to physical jobs.
+
+Faryad \cite{faryad} proposed a null-circuit audit and tested it on Binance futures. His control sets the data angles to zero while retaining the circuit structure. If outcomes are grouped by job and device signatures reveal the job, a model can appear predictive even when the angles carry no financial information.
+
+We apply the released code \cite{code} to two questions. How well do the measured features rank RFQs by fill probability? How much of their variation reflects the originating job? We compare the archived Binance results \cite{data}, a previous three-condition experiment on 320 synthetic events (RFQ320) and a new randomized hardware run on 480 disjoint events (RFQ480). We separate the new measurements from the earlier controls and examine finite sampling, job signatures and sensitivity to test days.
+
+\section{Experimental Design}
+\subsection{Selection and Assignment}
+The synthetic source contains 4,136 requests. We excluded the earlier pilot and audit indices and sampled 60 distinct events per day without replacement from days 0 through 7 using seed 20261226. Of the 480 requests, 200 were positive. We sorted events by timestamp, permuted their indices with seed 11 and assigned them round-robin to eight jobs of 60. Each job mixed market days. We removed time, day and outcome from the inputs.
+
+\subsection{Projected Quantum Feature Map}
+The 84 inputs enter the circuit through scaled couplings. For feature $f$, the transformation is
+\begin{equation}
+ J_f=2\pi\tanh\left(\frac{x_f-\mu_f}{3s_f}\right).
+\end{equation}
+We used the population mean and standard deviation of the full source and replaced any zero standard deviation with one. This matches the earlier audit but uses later input distributions. The evaluation is retrospective.
+
+The longer map in \cite{code} initializes a random product state with seed zero on a chain of 129 qubits. Each of four steps applies $ZZ$, $YY$ and $XX$ rotations on 128 neighboring pairs, alternating the two bond parities. The features cycle through 1,536 rotations in gate order. For $\alpha=0.1$ and $M=4$, each data angle is $\alpha J_f/(2M)$. The projected quantum feature map (PQFM) is
+\begin{equation}
+ \boldsymbol{h}(x)=\left(\langle P_q\rangle_x\right)_{P\in\{X,Y,Z\},\,q=0,\ldots,128}.
+\end{equation}
+IBM hardware generates these 387 features per request. The subsequent predictor is trained on a classical computer.
+
+\subsection{Device and Simulation}
+We reused the earlier physical chain on IBM Fez. The compiled circuit contained 3,072 controlled-$Z$ gates at two-qubit depth 48 and total depth 272. The Estimator used 1,024 shots, Pauli twirling of gates and measurements, and TREX readout mitigation. Dynamical decoupling and zero-noise extrapolation were disabled. We used Qiskit 2.5.1 and IBM Runtime 0.48.0.
+
+Faryad's Pauli propagation routine approximated the ideal projection with a $10^{-6}$ term cutoff. The maximum tracked dropped-weight bound was 0.002146. Exact light-cone calculations for the first and last requests differed by at most $9.04\times10^{-6}$ over 774 expectations. The exact check covers only those two rows.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.92\textwidth]{figures/gaps.pdf}
+\caption{Pooled test AUC by gap between training and testing. The Binance panel uses Faryad's archived measurements. Both synthetic cohorts used our own IBM jobs. Compare input types within each gap because increasing the gap changes the eligible test set.}
+\label{fig:gaps}
+\end{figure*}
+
+\subsection{Rolling Backtest}
+We used Faryad's H5 primary comparison \cite{code}. Each window used the latest 173 eligible events to predict up to 19 subsequent events. These sizes follow the rounded 36\% and 4\% rules. The first eligible zero-gap block began at index 190, leaving 290 test rows, including 132 positives. Gaps of one and two days left 233 and 176 rows, respectively.
+
+Three-fold stratified cross-validation within each training window selected logistic regression or XGBoost and its hyperparameters using the released primary grid. The area under the receiver operating characteristic curve (AUC) measures how often a filled request ranks above an unfilled request, with half credit for ties. We compared original, simulated and measured features on identical rows within each gap. At zero gap, we also concatenated the original and measured features.
+
+\section{Predictive Results}
+\begin{table}[t]
+\caption{Study Design and Zero-Gap AUC by Cohort}
+\label{tab:cohort}
+\centering\footnotesize
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+& Binance \cite{data} & RFQ320 & RFQ480\\\midrule
+Hardware events &1,000&320&480\\
+Test events &640&203&290\\
+Input features &216&84&84\\
+Analysis jobs &16&16&8\\\midrule
+Classical &0.5830&0.7104&0.7605\\
+Ideal circuit &0.5926&0.7067&0.7667\\
+Random hardware &0.5697&0.5567&0.6126\\
+Chronological &0.5621&0.5187&---\\
+Zero input &0.5115&0.4850&---\\
+Combined &---&0.6289&0.7302\\\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Comparison With the Archived Study}
+Table~\ref{tab:cohort} shows that randomized hardware fell below the original inputs by 0.0133 on Binance, 0.1537 on RFQ320 and 0.1479 on RFQ480. The different datasets and targets preclude interpreting cross-cohort AUC differences as changes in hardware quality. The small simulated gain on RFQ480 did not survive physical measurement.
+
+Fig.~\ref{fig:gaps} shows the effect of excluding recent history. At gaps of one and two days the new hardware AUCs were 0.5798 and 0.6131, respectively. The corresponding original-input scores were 0.6629 and 0.7527, while the simulated scores were 0.7500 and 0.7921.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/days-column.pdf}
+\caption{Zero-gap RFQ480 rankings. Day 3 contributes 50 predictions and each subsequent day contributes 60. Synthetic days were mixed across jobs.}
+\label{fig:days}
+\end{figure}
+
+\subsection{Day Sensitivity and Model Selection}
+The hardware model approached chance on days 6 and 7 (Fig.~\ref{fig:days}). We dropped each test day in turn and rescored the remaining predictions. The hardware minus classical difference ranged from $-0.2042$ to $-0.0989$. The simulation minus classical difference ranged from $-0.0122$ to $+0.0356$. The direction of the simulated gain depended on the days included. These ranges reflect fixed-prediction sensitivity, not confidence intervals.
+
+Adding measured features reduced AUC by 0.0303 relative to the original inputs alone. Cross-validation selected XGBoost in 11 of 16 combined blocks compared with five classical, one simulated and three hardware blocks. With 471 columns and only 173 training events, the combined model had many opportunities to fit incidental patterns. The score difference alone cannot establish overfitting.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.88\textwidth]{figures/signal.pdf}
+\caption{RFQ480 measurement diagnostics. Left, one point per measured observable. Above the diagonal, typical uncertainty exceeds the simulated variation across requests. Right, correlations between simulated and measured values for each feature across the 480 matched requests.}
+\label{fig:signal}
+\end{figure*}
+
+\section{Measurement Diagnostics}
+\subsection{Signal Across Requests}
+The pooled correlation across all 185,760 measured and simulated values was 0.9256. This statistic includes large differences between the baselines of different observables. A predictor must instead distinguish requests using changes within each feature.
+
+Let $e_{ij}$ and $h_{ij}$ be the simulated and measured values for event $i$ and feature $j$. We computed their correlation across events and fitted the slope
+\begin{equation}
+ \hat\beta_j=\frac{\sum_i(e_{ij}-\bar e_j)(h_{ij}-\bar h_j)}
+ {\sum_i(e_{ij}-\bar e_j)^2}.
+\end{equation}
+The median correlation and slope were 0.3627 and 0.5908. The corresponding values were 0.355 and 0.597 on RFQ320, and 0.392 and 0.616 in Faryad's archive \cite{data}. The slope describes attenuation across requests, not gate fidelity.
+
+For each feature we compared the root mean square of the reported standard errors with the reference standard deviation across events. Their medians were 0.03305 and 0.02563. Uncertainty exceeded reference variation for 290 of 387 columns (Fig.~\ref{fig:signal}). Several weak measurements may still be informative jointly.
+
+\subsection{Finite Sampling}
+We fixed the learner to standardized logistic regression with $C=0.01$ and retained the original time windows. For each ideal expectation $m$, we independently drew $K$ from a binomial distribution with $n$ trials and success probability $(1+m)/2$. We used $2K/n-1$ as the simulated measurement. Thirty trials per setting used a generator seeded with 42.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/shots-column.pdf}
+\caption{Fixed logistic regression. Each dot is a simulated trial. Vertical marks indicate means. Diamonds denote the ideal reference and measured hardware results. The 4,096-shot condition was simulated only.}
+\label{fig:shots}
+\end{figure}
+
+AUC declined from 0.7613 for the ideal map to an average of 0.7113 at 1,024 simulated shots (standard deviation 0.0167). At 4,096 simulated shots the mean was 0.7460 (standard deviation 0.0130). The IBM result of 0.6305 fell below every 1,024-shot trial, which ranged from 0.6799 to 0.7465 (Fig.~\ref{fig:shots}). These scores differ from Table~\ref{tab:cohort} because the learner is fixed.
+
+This simplified model omits correlations between observables, calibration changes, readout mitigation and gate imperfections. The remaining AUC difference of 0.0807 between the 1,024-shot mean and IBM cannot be attributed exclusively to any one mechanism.
+
+\subsection{Job Identification and Mean Correction}
+A standardized logistic regression with $C=0.1$ predicted the job label using five shuffled stratified folds and seed 11. Each fold contained examples from all eight jobs. The uniform-guess baseline was 12.5\%. No fill outcomes entered this test.
+
+\begin{table}[t]
+\caption{Job Identification and Fixed-Model Fill AUC on RFQ480}
+\label{tab:job}
+\centering\footnotesize
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+& Job ID & Between-job & \multicolumn{2}{c}{Fill AUC}\\
+Features & accuracy & fraction & Original & Centered\\\midrule
+Classical &12.29\%&1.26\%&0.7553&0.7421\\
+Simulated &12.71\%&1.33\%&0.7613&0.7482\\
+Hardware &100.00\%&29.72\%&0.6305&0.6049\\
+Combined &---&---&0.7025&0.6787\\\bottomrule
+\end{tabular*}
+\end{table}
+
+Every held-out hardware row was assigned to its correct job (Table~\ref{tab:job}). The between-job fraction divides the mean squared deviation of job means from the overall mean by that of individual rows, aggregated over features without rescaling. The result demonstrates a shift between jobs. It does not establish that job identity predicts a fill.
+
+We estimated a mean for each job using only the training rows in each time window. Subtracting the corresponding mean from training and test rows reduced hardware AUC from 0.6305 to 0.6049. Such centering can remove real differences between requests and cannot recover attenuated signal. Constant offsets alone do not provide an adequate account of the performance loss.
+
+\section{Controls and Verification}
+\subsection{Interpreting the Earlier Null Replays}
+The earlier studies distinguished two jobs per session by binary AUC. Both reported median job AUC of 1.000 for randomized and zero-input measurements. Their classical controls yielded 0.532 on Binance and 0.425 on RFQ320. These two-job AUCs and the eight-class accuracy in Table~\ref{tab:job} have different chance baselines.
+
+In an outcome-sorted replay, a circuit with zero data inputs can appear predictive when its job identifies a group of similar labels. Excluding jobs shared with the test block from training reduced null AUC from 0.778 to 0.514 in the Binance archive and from 0.706 to 0.398 on RFQ320. The latter purged evaluation included 190 events rather than 203 and scored below chance. RFQ480 had no matched chronological or zero-input conditions. Its job signatures alone cannot demonstrate outcome leakage.
+
+\subsection{Execution and Independent Retrieval}
+Eight IBM jobs ran on 27 December 2026 (Table~\ref{tab:ledger}). Each returned two $387\times60$ arrays containing expectation estimates and their standard errors. Each cost 66 QPU seconds. IBM billed 528 seconds in total. First creation to last completion took 26.8 minutes including interruptions.
+
+\begin{table}[t]
+\caption{IBM Fez Jobs on 27 December 2026 (UTC)}
+\label{tab:ledger}
+\centering\footnotesize
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}rlll@{}}
+\toprule
+Batch&IBM job ID&Created&Finished\\\midrule
+\input{ieee-jobs.tex}
+\end{tabular*}
+\end{table}
+
+The first batch 7 attempt returned no ID. History and tag queries showed no accepted job and the account balance remained unchanged. A subsequent submission succeeded. Retrieval by job ID confirmed all eight circuits, 40,320 parameter values, 3,096 observable assignments, 185,760 estimates and 185,760 standard errors. Reading the same jobs twice verifies data handling without providing independent hardware replicates.
+
+\section{Conclusion}
+The simulated projection preserved much of the original ranking signal. The measured representation underperformed the original inputs, both alone and in combination. Finite sampling accounted for part of the decline under a fixed model. Job signatures were identifiable, yet subtracting average job offsets did not recover the loss.
+
+Five scored days, overlapping training windows and one measurement batch per selected request limit generalization. A follow-up should repeat identical requests across calibrations, interleave blinded zero-input controls and vary shot counts under matched conditions. A prospective evaluation should fit scaling parameters on past inputs alone.
+
+\section*{Reproducibility}
+The accompanying technical supplement contains eight figures, a job ledger, the execution and analysis logs and an event-level trace. Four executed notebooks and machine-readable records accompany the paper. The archived circuit, inputs and outputs can be checked without another hardware submission.
+
+\begin{thebibliography}{00}
+\bibitem{ciceri} A. Ciceri \emph{et al.}, “Enhanced fill probability estimates in institutional algorithmic bond trading using statistical learning algorithms with quantum computers,” arXiv:2509.17715v1, 2025.
+\bibitem{faryad} M. Faryad, “Testing hardware quantum machine learning claims with a null circuit: Fill prediction on Binance futures with 129 qubits of an IBM Heron processor,” arXiv:2610.41268v1, 2026.
+\bibitem{code} M. Faryad, “Hardware-qml-audit,” ver. 1.0.0, Zenodo, 2026, doi: 10.5281/zenodo.23791922.
+\bibitem{data} M. Faryad, “Hardware-qml-audit,” data archive, Zenodo, 2026, doi: 10.5281/zenodo.23791585.
+\end{thebibliography}
+\end{document}

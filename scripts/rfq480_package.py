@@ -28,7 +28,7 @@ def package():
     ledger=jobs[['batch','key','job_id','qpu_seconds','after_s']].to_string(index=False)
     report=f"""# Synthetic RFQs on IBM Fez
 
-Open **docs/rfq480/RFQ480.pdf** for the comparative report. Its LaTeX source and vector figures are in the same directory.
+Open **docs/rfq480/RFQ480_IEEE.pdf** for the IEEE conference paper and **docs/rfq480/RFQ480.pdf** for the detailed supplement and logs. Both LaTeX sources and all vector figures are in the same directory.
 
 Eight IBM Estimator jobs produced 387 projection values per request for 480 synthetic requests for quote (RFQs). Each job contains 60 requests. This extension uses a random assignment to jobs. The 320 requests and pilot rows in the previous experiment were excluded. There are no zero-input or chronological controls here.
 

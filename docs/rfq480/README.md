@@ -1,8 +1,8 @@
 # Projected quantum features on IBM Fez
 
-[Read the 15-page report](RFQ480.pdf) · [LaTeX source](RFQ480.tex) · [Vector figures](figures) · [Job ledger](../../experiments/rfq480/jobs.csv)
+[IEEE paper](RFQ480_IEEE.pdf) · [IEEE LaTeX source](RFQ480_IEEE.tex) · [Technical supplement, 15 pages](RFQ480.pdf) · [LaTeX source](RFQ480.tex) · [Vector figures](figures) · [Job ledger](../../experiments/rfq480/jobs.csv)
 
-The report compares the Binance reproduction, the 320-event synthetic audit and the 480-event hardware extension. The latter measured each event once, with randomized job assignment. Null replay results come from the earlier controlled experiments.
+The four-page paper uses the IEEEtran conference class and an anonymous review byline. The supplement includes the full execution and analysis logs. The paper compares the Binance reproduction, the 320-event synthetic audit and the 480-event hardware extension. The latter measured each event once, with randomized job assignment. Null replay results come from the earlier controlled experiments.
 
 ## Rebuilding the report
 
@@ -11,12 +11,13 @@ From the repository root, use Python 3.11 with [the review dependencies](../../e
 ```sh
 python docs/rfq480/figures.py
 cd docs/rfq480
+tectonic RFQ480_IEEE.tex
 tectonic RFQ480.tex
 ```
 
-The generated tables, plot PDFs and wrapped log excerpts are included. To edit on Overleaf, upload this directory, select `RFQ480.tex` as the main file and compile with XeLaTeX. No Python step is needed to typeset the existing report.
+The generated tables, plot PDFs and wrapped log excerpts are included. To edit on Overleaf, upload this directory, select `RFQ480_IEEE.tex` for the paper or `RFQ480.tex` for the supplement and compile with XeLaTeX. No Python step is needed to typeset the existing report.
 
-## Figure sources
+## Supplement figure sources
 
 | Figure | Files |
 |---|---|

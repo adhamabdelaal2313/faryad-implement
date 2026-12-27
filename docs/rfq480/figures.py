@@ -23,10 +23,24 @@ ink,green,red,purple='#1c3b59','#00786b','#bd4622','#795291'
 cols=[ink,green,red,purple]
 labels=['Classical','Ideal circuit','IBM hardware','Combined']
 names=['classical','simulation','hardware','combined']
-titles=['Faryad · Binance','Synthetic · 320','Synthetic · 480']
+titles=['Faryad (Binance)','Synthetic (320)','Synthetic (480)']
 def finish(fig,name):
     fig.savefig(FIG/(name+'.pdf'),bbox_inches='tight',pad_inches=.045,metadata={'CreationDate':None})
     if name=='cohorts': fig.savefig(FIG/'cohorts.png',dpi=240,bbox_inches='tight',pad_inches=.06)
+    # Single-column IEEE figures preserve the same plotted values and axes.
+    if name in ('shots','days'):
+        fig.set_size_inches(3.45,1.88)
+        a=fig.axes[0]
+        a.tick_params(labelsize=7)
+        a.xaxis.label.set_size(8)
+        a.yaxis.label.set_size(8)
+        if name=='days':
+            a.legend(loc='lower center',bbox_to_anchor=(.5,1),ncol=2,fontsize=7.6,handlelength=2)
+        else:
+            a.set_xticks([.62,.66,.70,.74,.78])
+            a.set_xlim(.61,.81)
+            for label in a.texts: label.set_fontsize(7.4)
+        fig.savefig(FIG/(name+'-column.pdf'),bbox_inches='tight',pad_inches=.035,metadata={'CreationDate':None})
     plt.close(fig)
 def grid(ax,axis='y'):
     ax.grid(axis=axis,color='#dfe4e8',lw=.65)
@@ -187,3 +201,8 @@ for kind,src in [('hardware','execution.log'),('analysis','analysis.log')]:
     for i,part in enumerate(np.array_split(lines,2) if kind=='hardware' else [lines]):
         (HERE/f'{kind}{i}.txt').write_text('\n'.join(part)+'\n',encoding='utf8')
 print('Figures and logs complete.')
+
+with (HERE/'ieee-jobs.tex').open('w',encoding='utf8') as out:
+    for r in jobs.itertuples():
+        print(f'{r.batch} & '+r'\texttt{'+r.job_id+'} & '+r.created[11:19]+' & '+r.finished[11:19]+r'\\',file=out)
+    print(r'\bottomrule',file=out)

@@ -1,6 +1,6 @@
 # Quantum feature maps for fill prediction on IBM Fez
 
-[**Read the comparative report (PDF)**](docs/rfq480/RFQ480.pdf) · [LaTeX and figures](docs/rfq480) · [Evidence and logs](experiments/rfq480) · [Job ledger](experiments/rfq480/jobs.csv)
+[**IEEE conference paper (PDF)**](docs/rfq480/RFQ480_IEEE.pdf) · [Technical supplement and logs](docs/rfq480/RFQ480.pdf) · [LaTeX and figures](docs/rfq480) · [Evidence and logs](experiments/rfq480) · [Job ledger](experiments/rfq480/jobs.csv)
 
 This repository contains a reproduction of [Muhammad Faryad's analysis](docs/2610.41268v1.pdf) using his archived Binance results and two independent IBM hardware experiments on synthetic requests for quote (RFQs).
 
