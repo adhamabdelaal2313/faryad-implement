@@ -1,0 +1,29 @@
+{
+  "batch": 6,
+  "key": 2,
+  "backend": "ibm_fez",
+  "before": {
+    "usage_consumed_seconds": 462,
+    "usage_limit_seconds": 600,
+    "usage_remaining_seconds": 138
+  },
+  "submitted": "2026-12-27T08:57:59+00:00",
+  "status": "verified",
+  "calibration": "2026-12-27 09:51:07+02:00",
+  "input_sha256": "ce770c38482958d2805b38eb1c7feb30d393893150fa48240bef198d991e71ca",
+  "id": "dcod66e3bgfs73dvvepg",
+  "seconds": 66.0,
+  "after": {
+    "usage_consumed_seconds": 528,
+    "usage_limit_seconds": 600,
+    "usage_remaining_seconds": 72
+  },
+  "collected": "2026-12-27T09:01:27+00:00",
+  "timestamps": {
+    "created": "2026-12-27T08:58:01.649838Z",
+    "finished": "2026-12-27T09:01:21.173235Z",
+    "running": "2026-12-27T08:58:02.914622Z"
+  },
+  "ev_sha256": "ac04635b28e28af214e39e0fd0441d9593eb30dc9d755f3f0e0f35cac7599ca6",
+  "sd_sha256": "a97065b3e23ec17cd57e804ea3153659940408b2b83d169a538313ace09112c7"
+}

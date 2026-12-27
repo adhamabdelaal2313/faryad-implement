@@ -1,0 +1,359 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=22mm,right=22mm,top=23mm,bottom=22mm,headheight=15pt]{geometry}
+\usepackage{booktabs,graphicx,amsmath,xcolor,fancyhdr,fancyvrb,hyperref}
+\definecolor{navy}{HTML}{1C3B59}
+\definecolor{teal}{HTML}{00685C}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=navy,pdftitle={Projected quantum features for synthetic RFQs on IBM Fez}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{navy}Quantum feature maps for fill prediction}
+\fancyhead[R]{\small\sffamily RFQ480 \quad / \quad IBM Fez}
+\fancyfoot[L]{\footnotesize\sffamily Synthetic RFQ experiment \quad 27 December 2026}
+\fancyfoot[R]{\small\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.14}
+\newcommand{\topic}[1]{\section*{\color{navy}#1}}
+\newcommand{\sub}[1]{\par\medskip{\large\bfseries\color{teal}#1}\par\nobreak}
+\newcommand{\note}[1]{\par{\small\itshape #1\par}}
+\newcommand{\graph}[3]{\par\smallskip\noindent\includegraphics[width=\linewidth]{figures/#1.pdf}\par\nobreak%
+{\small\textbf{Figure #2.} #3\par}\smallskip}
+\newcommand{\src}[1]{\vfill{\raggedright\footnotesize\sffamily\color{navy}\textbf{Evidence}\quad #1\par}}
+\newcommand{\fn}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\tab}[2]{\par\smallskip\begingroup\small\centering\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}#1@{}}\toprule #2\bottomrule\end{tabular*}\par\endgroup\smallskip}
+\raggedbottom
+\makeatletter
+\def\ledgerrows{\@@input ledger.tex }
+\makeatother
+\emergencystretch=3em
+\newcommand{\logsize}{\fontsize{8.6}{10.6}\selectfont}
+\begin{document}
+{\small\sffamily\bfseries\color{teal}EXPERIMENTAL REPORT \quad / \quad 129 QUBITS \quad / \quad 480 NEW REQUESTS}\par
+\vspace{4pt}
+{\LARGE\bfseries\color{navy}How well did quantum features predict\\[3pt] synthetic RFQ fills on IBM Fez?\par}
+\medskip
+
+Eight IBM jobs produced 387 measured features for each of 480 synthetic requests for quote (RFQs). On the same 290 test requests, the original inputs scored \textbf{0.7605 AUC}, the simulated circuit scored \textbf{0.7667}, and the hardware measurements scored \textbf{0.6126}. Adding the measurements to the original inputs gave \textbf{0.7302}. The hardware features did not improve the predictions in this experiment.
+
+\graph{cohorts}{1}{The same three input types across independent datasets. Compare points within each row. The Binance row uses Faryad's archived measurements. Both synthetic rows use our own IBM jobs. The dotted line marks chance ranking.}
+
+\sub{What the difference means}
+AUC measures how often a model ranks a randomly chosen filled request above an unfilled one, giving half credit for ties. Per 100 such pairs, the original inputs ranked about 76 correctly and hardware features about 61. This is a ranking metric, not the percentage of individual outcomes classified correctly.
+
+The ideal circuit preserved much of the information in the inputs. On the device, the typical reported uncertainty exceeded the simulated variation between requests for 290 of 387 features. A separate classifier also identified the originating job for every held-out row. These observations help explain the loss of predictive power, but they cannot isolate a single cause.
+
+\sub{Scope and cost}
+IBM charged 528 seconds (8 min 48 s) for 185,760 expectation values and an equal number of standard errors. The available balance across the three instances was 183 seconds at last collection. This extension used randomized assignments only. The earlier 320-event audit supplies the separate chronological and zero-input controls.
+
+\src{Main results on pp. 2--5. Hardware diagnostics on pp. 6--9. Billing, trace and reproduction on pp. 10--12. Execution and analysis logs follow.}
+\newpage
+
+\topic{1\quad Three experiments, three different questions}
+\textbf{A. Can we reproduce Faryad's analysis?} The Binance reproduction reran the analysis on the author's saved hardware data. It provides a check on the analysis pipeline. No new Binance measurements were submitted for this report.
+
+\textbf{B. Do the controls behave similarly on synthetic RFQs?} On 17 December, the first hardware audit measured 320 synthetic requests in three conditions. Each event had a randomized measurement (R), a chronological measurement (C) and an all-zero data control (N). All three shared jobs.
+
+\textbf{C. How well does a larger set of new projections perform?} On 27 December, we spent the remaining allocation on new randomized measurements for 480 other synthetic requests, keeping the original circuit and shot setting. This provided more unique requests per minute. It removed the ability to run the paired controls on this cohort.
+
+\tab{lrrr}{
+& Faryad / Binance & RFQ320 & RFQ480\\\midrule
+Source of measurements & Author archive & Our IBM jobs & Our IBM jobs\\
+Inputs per event &216&84&84\\
+Events on hardware &1,000&320&480\\
+Scored at zero gap &640&203&290\\
+Conditions & R, C, N & R, C, N & R\\
+Scored-run jobs &16&16&8\\
+Circuit input rows &3,000&960&480\\
+QPU time including pilot &49.12 min&18.15 min&8.80 min\\\midrule
+Classical AUC &0.5830&0.7104&0.7605\\
+Ideal circuit AUC &0.5926&0.7067&0.7667\\
+Random hardware AUC &0.5697&0.5567&0.6126\\
+Chronological AUC &0.5621&0.5187&---\\
+Null AUC &0.5115&0.4850&---\\
+Combined AUC &---&0.6289&0.7302\\
+Hardware minus classical & $-0.0133$ & $-0.1537$ & $-0.1479$\\}
+\note{Dashes mean that a result is unavailable in the compared tables. Pilot rows are excluded from the circuit row totals. RFQ480 had no separate pilot. Faryad's two pilot jobs cost 43 s. The RFQ320 pilot cost 33 s.}
+
+\sub{What replicated}
+Randomized hardware scored below classical features in each sample. The original archive's paired 95\% interval for the difference was $[-0.075,0.047]$. The earlier RFQ320 interval was $[-0.258,-0.057]$. These belong to different cohorts. Neither is an interval for RFQ480. The difference in absolute AUC between Binance and RFQs says little about device quality because the prediction tasks differ.
+
+\src{Faryad [1--3]. Archived and synthetic \fn{results_primary.csv}, \fn{results_secondary.csv}, RFQ320 \fn{results_arms_ci.csv}, RFQ480 \fn{scores.csv}.}
+\newpage
+
+\topic{2\quad From a request to 387 measured features}
+\sub{Selection and encoding}
+The source file contains 4,136 requests. We excluded all previously selected pilot and audit indices, sampled 60 requests without replacement from each of days 0 through 7 using seed 20261226, then restored time order. The selected rows include 200 positive outcomes and 280 negatives. We reproduced the earlier 320 scaled input rows within $10^{-12}$ before using this encoding again.
+
+Removing time, day and the target $y$ left 84 features. For input $x_f$, Faryad's \fn{hsbc_scale} computes
+\[
+ z_f=(x_f-\mu_f)/s_f,\qquad J_f=2\pi\tanh(z_f/3).
+\]
+A zero standard deviation is replaced by one. The mean and population standard deviation come from all 4,136 input rows, matching the earlier study. This uses later input distributions, so the evaluation is retrospective. Labels were excluded from the circuit.
+
+\sub{The circuit that actually ran}
+Faryad's \emph{longer} circuit starts each qubit in a seeded product state (seed 0). Four steps of nearest-neighbour interactions alternate odd and even bonds. Each of the 128 bonds uses three rotations in sequence, $ZZ$, $YY$, then $XX$. The 84 couplings cycle through the gates in order. With $\alpha=0.1$ and $M=4$, each data rotation uses angle $\theta=\alpha J_f/(2M)=0.0125J_f$.
+
+\tab{ll}{
+Property & Recorded setting\\\midrule
+Backend and layout & \fn{ibm_fez}, same 129-qubit chain as pilot\\
+Data rotations & $4\times128\times3=1,536$ before compilation\\
+Compiled operations & 3,072 CZ, 4,937 SX, 11,729 RZ\\
+Depth & 48 two-qubit layers, 272 total layers\\
+Estimator & 1,024 shots, 16 randomizations, precision target 0.03125\\
+Mitigation & Gate and measurement twirling, TREX readout\\
+Disabled & Zero-noise extrapolation, dynamical decoupling\\
+Output order & $X_0,\dots,X_{128},Y_0,\dots,Y_{128},Z_0,\dots,Z_{128}$\\}
+
+\sub{Assignment and measurement}
+Seed 11 shuffles events into eight batches of 60. Each batch mixes synthetic days. The projected quantum feature map (PQFM) is the vector of three estimated single-qubit expectations per qubit. Each IBM result contains a $387\times60$ array and corresponding standard errors. We transpose and restore event order to obtain the $480\times387$ matrix. The Estimator output does not include individual shot bitstrings.
+
+\src{\fn{design.json}, \fn{events.csv}, \fn{scaling.csv}, \fn{angles.csv}, \fn{gates.csv}, \fn{circuit.json}, \fn{logical.qpy}, \fn{transpiled.qpy} and each job's \fn{metadata.json}.}
+\newpage
+
+\topic{3\quad Prediction across time}
+For each test block the rolling backtest takes the latest 173 eligible training rows and predicts up to 19 requests. These sizes follow Faryad's rounded 36\% and 4\% rules. The first eligible block starts at event 190, leaving 290 test rows, including 132 positives. Three-fold cross-validation on the training block chooses logistic regression or XGBoost and tunes it using Faryad's primary grid.
+
+\graph{gaps}{2}{A gap removes the most recent training history. The smaller test populations at longer gaps can change AUC independently of any change in model quality. The dashed line with square markers is the ideal circuit.}
+
+\tab{lrrrrr}{
+RFQ480 input & Gap (days) & Test rows & Pooled AUC & Daily median & vs.\ classical\\\midrule
+Classical &0&290&0.7605&0.7523&---\\
+Simulated &0&290&0.7667&0.7690&$+0.0062$\\
+Hardware &0&290&0.6126&0.6339&$-0.1479$\\
+Combined &0&290&0.7302&0.6903&$-0.0303$\\\midrule
+Classical &1&233&0.6629&0.6925&---\\
+Simulated &1&233&0.7500&0.7813&$+0.0871$\\
+Hardware &1&233&0.5798&0.5843&$-0.0831$\\\midrule
+Classical &2&176&0.7527&0.7972&---\\
+Simulated &2&176&0.7921&0.8112&$+0.0394$\\
+Hardware &2&176&0.6131&0.6224&$-0.1396$\\}
+
+The measurements ranked below the original inputs at each gap. The small simulated gain at zero gap is sensitive to which days are included. The combined model was evaluated at zero gap only. Matched row indices, source indices and labels were checked within each gap.
+
+\src{Notebook 03, \fn{scores.csv}, \fn{pred_*_*.csv} and \fn{hsbcrep/backtest.py}. All model fitting was performed locally after the corresponding inputs were available.}
+\newpage
+
+\topic{4\quad Where the ranking deteriorated}
+\graph{days}{3}{Zero-gap AUC for the five test days. Day 3 contributes 50 predictions. Each subsequent day contributes 60. The horizontal dotted line marks chance.}
+
+\tab{rrrrrr}{
+Day & Events & Classical & Simulated & IBM & Combined\\\midrule
+3&50&0.8095&0.8175&0.7877&0.8591\\
+4&60&0.7429&0.7097&0.6446&0.6903\\
+5&60&0.7098&0.7690&0.6339&0.6875\\
+6&60&0.7523&0.8054&0.5068&0.6810\\
+7&60&0.8069&0.7474&0.5280&0.7783\\}
+
+The hardware model came closest to the original inputs on day 3. It approached chance on days 6 and 7, while the original inputs retained AUC above 0.75. These are synthetic market days. Randomization mixed them across IBM jobs, so the graph cannot establish a chronological deterioration of the device.
+
+\sub{Does one difficult day drive the conclusion?}
+Dropping each test day in turn and rescoring the remaining predictions gave hardware minus classical differences from $-0.2042$ to $-0.0989$. The analogous simulation difference ranged from $-0.0122$ to $+0.0356$. This is a sensitivity check on fixed predictions. It neither refits the models nor supplies confidence intervals.
+
+\sub{Why combining the inputs might hurt}
+Each combined model had 471 inputs for 173 training rows. Cross-validation selected XGBoost in 11 of 16 blocks, versus 5 for the original inputs, 1 for the simulated features and 3 for the hardware features. Adding noisy columns increases opportunities to learn incidental patterns and changed which model was selected. The observed gap alone cannot prove overfitting.
+
+\src{\fn{trace_predictions.csv}, \fn{pred_combined_0.csv}, notebook 04 and the report's \fn{daily.csv}.}
+\newpage
+
+\topic{5\quad Can the device distinguish two requests?}
+A high overall correlation can be misleading. Some qubits have consistently high or low estimates for most requests. Pooling those baselines gave a correlation of 0.9256. Comparing requests within each measured feature gave a median correlation of only 0.3627. The latter is more relevant when a predictor must distinguish requests.
+
+\graph{signal}{4}{Left, one point per feature. Above the diagonal, the root mean square of IBM's standard errors exceeds the standard deviation across ideal requests. Right, each correlation uses all 480 matched requests for one feature.}
+
+\tab{lrrr}{
+Feature-level median & Faryad / Binance & RFQ320 & RFQ480\\\midrule
+Correlation with ideal &0.392&0.355&0.363\\
+Slope of hardware on ideal &0.616&0.597&0.591\\}
+For each feature we regress measured values on simulated values with an intercept. A median slope near 0.59 is consistent with smaller changes on hardware. It is neither a gate fidelity nor a percentage of financial information retained.
+
+\sub{Uncertainty relative to the signal}
+The median simulated spread was 0.02563. The median per-feature RMS standard error was 0.03305. For \textbf{290 of 387 columns} (74.9\%), uncertainty exceeded simulated spread. This compares typical scales. A model can still combine several weak measurements. The median correlations for X, Y and Z were 0.352, 0.397 and 0.338 respectively.
+
+\sub{How accurate is the reference?}
+We used Faryad's Pauli propagation with a $10^{-6}$ term cutoff. The maximum tracked dropped-weight bound was 0.002146. Exact light-cone calculations on events 0 and 479 differed by at most $9.04\times10^{-6}$ across 774 values. Only those two rows were checked exactly.
+
+\src{\fn{fidelity.csv}, \fn{standard_errors.npy}, \fn{simulation.json}, Faryad's \fn{results_exploratory.json} (Q2) and RFQ320 \fn{fingerprints.json}.}
+\newpage
+
+\topic{6\quad How much can finite sampling explain?}
+We held logistic regression fixed with standardized inputs and regularization parameter $C=0.01$. This avoids changes in model family between conditions. These exploratory scores differ from the main rolling analysis, which selected and tuned a model for each training window.
+
+For each ideal expectation $m$, the simplified experiment drew $K$ from a binomial distribution with $n$ trials and probability $(1+m)/2$. It replaced the expectation with $2K/n-1$. Each trial used the same rolling windows and labels. The random generator started at seed 42.
+
+\graph{shots}{5}{Each sampling row shows 30 independent simulated draws. Short vertical marks show their means. Diamonds give one fixed-model result for the ideal reference and one for the IBM measurements. No 4,096-shot hardware job was submitted.}
+
+\tab{lrrr}{
+Fixed-model input & AUC or mean & Trial SD & Observed range\\\midrule
+Ideal reference &0.7613&---&---\\
+4,096 simulated shots &0.7460&0.0130&0.7138--0.7685\\
+1,024 simulated shots &0.7113&0.0167&0.6799--0.7465\\
+IBM, 1,024 shots &0.6305&---&---\\}
+
+\sub{Interpretation}
+Finite sampling alone reduced mean simulated AUC by 0.0500 at 1,024 shots. The real hardware score was another 0.0807 lower. In this check it fell below every simulated trial. These differences are descriptive and do not add up to a causal decomposition of the main backtest.
+
+The simplified simulation draws each observable independently. It excludes correlated errors, gate imperfections, calibration changes, the effects of mitigation and shared measurements. The physical implementation used 3,072 CZ gates. Accumulated gate error is plausible, but the design cannot quantify its individual contribution. More shots improved the simplified simulation. They may leave systematic errors unchanged.
+
+\src{Notebook 04, \fn{diagnostic_sampling.csv}, \fn{diagnostic_trials.csv} and \fn{diagnostic_centering.csv}. The trial ranges describe resampling variation on this fixed cohort.}
+\newpage
+
+\topic{7\quad The device left a recognizable job signature}
+We asked a separate classifier to identify which of eight jobs produced each row. Each fold held out requests from all eight jobs. The model was a standardized logistic regression with $C=0.1$, five stratified shuffled folds and seed 11. It received the features and job labels during training. It never received fill outcomes.
+
+\graph{jobs}{6}{Left, eight-way accuracy with a 12.5\% chance line. Right, root mean square distance between each pair of 387-dimensional job means. The diagonal is zero by construction.}
+
+\tab{lrr}{
+Feature set & Job accuracy & Variation between job means\\\midrule
+Original inputs &12.29\%&1.26\%\\
+Simulated circuit &12.71\%&1.33\%\\
+IBM measurements &100.00\%&29.72\%\\}
+The variation fraction divides the mean squared deviations of the eight job means from the overall mean by the mean squared deviations of individual rows. Columns are centered but keep their original scales. Perfect identification applies to new requests from these same eight jobs. It does not establish that outcome information leaked or that an unseen job could be recognized.
+
+\sub{Subtracting mean offsets did not repair predictions}
+Using the same fixed logistic regression as on p. 7, we estimated each job's mean using only the training window. We then subtracted it from both training and test rows for that job.
+
+\tab{lrrrr}{
+& Classical & Ideal & IBM & Combined\\\midrule
+Unchanged &0.7553&0.7613&0.6305&0.7025\\
+Job means removed &0.7421&0.7482&0.6049&0.6787\\}
+Centering can remove informative variation by chance. It cannot restore lost signal or undo changing slopes. The result weakens an explanation based solely on a constant shift per job.
+
+\src{\fn{diagnostic_job_identification.csv}, \fn{diagnostic_centering.csv}, \fn{events.csv}, \fn{pqfm.npy} and notebook 04.}
+
+\newpage
+\topic{8\quad What Faryad's control experiment shows}
+The null circuit sets every data angle to zero. Its outputs cannot encode a request through those angles. If event order places similar outcomes into the same hardware job, a model that recognizes job identity can appear to predict those outcomes. Faryad tested this possibility by assigning the same null measurements to events in several orders and rerunning the backtest.
+
+\graph{replay}{7}{Archived Binance null replay and the earlier RFQ320 audit. Job purging removes rows from the test block's jobs from the eligible training history. Outcome order is deliberately artificial. No null measurements were made for RFQ480.}
+
+\tab{lrr}{
+Outcome-sorted replay & Standard AUC (95\% interval) & Purged AUC (95\% interval)\\\midrule
+Faryad / Binance & 0.778 [0.741, 0.812] & 0.514 [0.468, 0.562]\\
+RFQ320 & 0.706 [0.637, 0.774] & 0.398 [0.321, 0.478]\\}
+Purging sharply reduced the artificial ranking result in both datasets. The earlier synthetic purged result fell below chance and covered 190 test events instead of 203. It should not be described as an exact return to 0.5. Faryad also tested symbol order, with AUC falling from 0.517 to 0.456.
+
+\sub{Two different job identification tests}
+Faryad and RFQ320 used binary AUC to distinguish two jobs within each session. Both reported a median of 1.000 for random and null measurements. The classical controls gave 0.532 and 0.425 respectively. RFQ480 reports eight-class accuracy (chance 0.125). The results agree on the presence of job information, but the percentages measure different tasks.
+
+\textbf{What remains unknown.} To directly test leakage on these 480 requests would require matched chronological and null measurements or a new controlled cohort. This run alone cannot tell us how much of the hardware AUC was due to job identity.
+
+\src{Both earlier \fn{results_purged.csv} and \fn{results_batchid.json} files, plus Faryad [1], pp. 10--14.}
+\newpage
+
+\topic{9\quad The eight IBM jobs}
+All jobs used \fn{ibm_fez} on 27 December 2026. The table follows IBM creation order. Batch numbers identify data partitions and K identifies an account by number only. Times are UTC, truncated to whole seconds. Exec.\ is the circuit execution metric in seconds and Bill is the actual charge in QPU seconds.
+
+\begingroup\footnotesize\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrllllrr@{}}
+\toprule
+Batch&K&IBM job ID&Created&Running&Finished&Exec.&Bill\\\midrule
+\ledgerrows
+\bottomrule
+\end{tabular*}\par\endgroup
+
+\graph{timeline}{8}{Elapsed time from creation to completion, including queue and processing time. Overlap shows concurrent job lifetimes. IBM billed 66 s for each job. Wall time from the first creation to last completion was about 26 min 48 s.}
+
+\tab{lrrrr}{
+Instance & Jobs & Start (s) & Billed (s) & At last collection (s)\\\midrule
+1 &3&237&198&39\\
+2 &2&204&132&72\\
+3 &3&270&198&72\\\midrule
+Total &8&711&528&183\\}
+The 17 December pilot and audit previously used 1,089 s. Across both synthetic runs, 25 accepted jobs consumed 1,617 s (26 min 57 s). The audits covered 800 distinct requests, excluding the pilot. The balances above are historical snapshots.
+
+\sub{Two calibration records}
+IBM returned two device calibration timestamps (UTC+02:00). Batches 1--4 used the 09:51:07 record and batches 5--8 the 10:36:59 record. Each job has its own measured output, metadata, billing metrics and property download.
+
+\src{\fn{jobs.csv}, \fn{billing.csv}, \fn{verification.csv} and \fn{job*/metrics.json}.}
+\newpage
+
+\topic{10\quad Following one RFQ through the experiment}
+The first scored example illustrates how to check any prediction against the original data and the IBM job. CSV line numbers start at one and include the header. Event, source and job row indices start at zero.
+
+\tab{ll}{
+Step & Recorded value for event 190\\\midrule
+Source & \fn{fgp_regime_c_faryad_ready.csv}, line 674\\
+Original row and synthetic day & 672, day 3\\
+Circuit inputs & 84 values, \fn{J.npy} row 190\\
+IBM submission & Batch 8, row 14, instance 3\\
+Job ID & \fn{dcoda3u3bgfs73dvvis0}\\
+Native result & \fn{job8/ibm_native.npz}, column 14\\
+First feature & \fn{X000} $=-0.05462822$, standard error $0.04308368$\\
+Training events & 17 through 189 inclusive, zero gap\\
+Selected hardware model & Logistic regression\\
+Observed class & 0\\
+Probability for class 1 & Classical 0.406489, ideal 0.213879\\
+ & Hardware 0.000072, combined 0.217388\\}
+
+\sub{Independent retrieval from IBM}
+The readback script queried the eight accepted job IDs. For every job the downloaded compiled circuit equalled the archived circuit. The downloaded bindings matched the original 60 rows after applying the recorded parameter order. Each Pauli observable was checked against the physical qubit layout. Both retrieved arrays exactly matched the first saved results after the documented change of orientation.
+
+\tab{lr}{
+Check & Number checked\\\midrule
+Circuit copies &8\\
+Input parameter values &40,320\\
+Axis and physical-qubit assignments &3,096\\
+Measured expectations &185,760\\
+Standard errors &185,760\\}
+This verifies what IBM received, how the results were copied and how rows were restored. Reading a job twice does not establish that a repeated execution would produce identical measurements.
+
+\sub{Find a different request}
+Use \fn{trace_predictions.csv} to locate the batch, job row, label and model outputs. In notebook 02, set the event number from 0 to 479. Blank predictions in the first 190 rows are expected. The request still has its full set of IBM measurements.
+
+\src{Notebook 02, \fn{trace_predictions.csv}, \fn{job8/rows.csv}, \fn{job8/readback.json} and \fn{pred_hardware_0.csv}.}
+\newpage
+
+\topic{11\quad Interpretation and reproducibility}
+\sub{What the evidence supports}
+The ideal projection preserved much of the original ranking signal. With 1,024 shots and this circuit on Fez, the measured features were less useful than the original inputs. Independent sampling noise explained part of the decline in the simplified model. Hardware jobs had distinguishable signatures, yet subtracting job averages did not recover the lost ranking performance.
+
+The experiment has five scored days, overlapping training windows and one hardware realization per selected request. Differences between days, device effects and model selection cannot be cleanly separated. Nothing here establishes a general limit on quantum feature maps or a trading result on real RFQs.
+
+A useful next experiment would repeat a fixed subset across jobs, mix blinded zero-input controls with the real requests, and compare shot settings under matched conditions. Fit preprocessing on past data only for a prospective test. No such additional hardware run is included here.
+
+\sub{Rerun the checks without submitting jobs}
+Use the packages listed in \fn{experiments/rfq480/requirements-review.txt}. The recorded run used Python 3.11.9, Qiskit 2.5.1 and IBM Runtime 0.48.0. The four executed notebooks cover hardware submission, independent verification, the rolling backtest and exploratory diagnostics. The offline reading copy is \fn{experiments/rfq480/notebooks.html}.
+
+\begin{Verbatim}[fontsize=\small]
+python scripts/rfq480_verify.py
+python scripts/rfq480_analysis.py reference hardware compare
+python scripts/rfq480_diagnosis.py
+python docs/rfq480/figures.py
+cd docs/rfq480
+tectonic RFQ480.tex
+\end{Verbatim}
+The second command refits models and rewrites predictions. Omit it for an audit of the original outputs. The figure script reads the archived tables. No API key is required for these commands. The separate live launcher is outside this workflow.
+
+\sub{Sources}
+{\small
+[1] Muhammad Faryad (2026). \emph{Testing hardware quantum machine learning claims with a null circuit: fill prediction on Binance futures with 129 qubits of an IBM Heron processor}. \href{https://arxiv.org/abs/2610.41268v1}{arXiv:2610.41268v1}. Repository copy in \fn{docs/2610.41268v1.pdf}.\par
+[2] Faryad, \href{https://doi.org/10.5281/zenodo.23791922}{hardware-qml-audit v1.0.0}, code, and \href{https://doi.org/10.5281/zenodo.23791585}{Zenodo data archive}. The supplied modules are in \fn{vendor/hardware-qml-audit/hsbcrep}.\par
+[3] Project records in \fn{experiments/binance_reproduction/outputs}, \fn{experiments/synthetic_ibm_fez} and \fn{experiments/rfq480}. The latter directory contains the new measurements and all per-job files.\par}
+\newpage
+\topic{Appendix A\quad Execution log (1 of 2)}
+\small The two pages reproduce \fn{execution.log} with long lines wrapped. Timestamps are UTC. The first two notebook attempts stopped during read-only account checks. No job was submitted during those attempts. The revised launcher connected to each account as needed.
+\VerbatimInput[fontsize=\logsize,baselinestretch=0.95]{hardware0.txt}
+\newpage
+\topic{Appendix A\quad Execution log (2 of 2)}
+Batch 7 initially returned no job ID. IBM history, the tag lookup and the unchanged balance were checked before a retry. The separate readback utility initially counted blank lines when selecting accounts. The corrected utility successfully retrieved all eight jobs.
+\VerbatimInput[fontsize=\logsize,baselinestretch=0.95]{hardware1.txt}
+\newpage
+\topic{Appendix B\quad Analysis log and file guide}
+The following is the recorded rolling backtest log. The initial classical and simulation analyses ran while hardware measurements were still being collected.
+\VerbatimInput[fontsize=\logsize,baselinestretch=0.98]{analysis0.txt}
+
+\sub{Where to verify a claim}
+\tab{ll}{
+Record & Location relative to \fn{experiments/rfq480/}\\\midrule
+Event membership and order & \fn{events.csv}, \fn{trace.csv}, \fn{job*/rows.csv}\\
+Input transformation & \fn{X.csv}, \fn{scaling.csv}, \fn{angles.csv}, \fn{J.npy}\\
+Circuit construction & \fn{gates.csv}, \fn{circuit.json}, \fn{transpiled.qpy}\\
+First downloads & \fn{job*/evs.npy}, \fn{job*/std.npy}\\
+Independent copies & \fn{job*/ibm_native.npz}, \fn{job*/ibm_bindings.npy}\\
+Hardware properties & \fn{job*/calibration.json}, \fn{job*/ibm_properties.json}\\
+Job records & \fn{job*/record.json}, \fn{job*/metrics.json}\\
+Missing-ID attempt & \fn{job7/unaccepted_attempt_1.json}\\
+Final matrices & \fn{pqfm.csv}, \fn{standard_errors.csv}\\
+Reference calculation & \fn{simulation.log}, \fn{ideal_approx.npy}, \fn{exact_check.npy}\\
+Predictions and windows & \fn{trace_predictions.csv}, \fn{pred_*_*.csv}\\
+Diagnostic trials & \fn{diagnostic_trials.csv}, notebook 04\\}
+Here \fn{job*} stands for the folders \fn{job1} through \fn{job8}. The simulation log records peak term counts and maximum dropped weights for each of 129 qubits. The original machine-readable logs preserve full precision.
+\end{document}

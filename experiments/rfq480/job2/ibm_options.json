@@ -1,0 +1,14 @@
+{
+  "default_shots": 1024,
+  "dynamical_decoupling": {
+    "enable": false
+  },
+  "resilience": {
+    "measure_mitigation": true,
+    "zne_mitigation": false
+  },
+  "twirling": {
+    "enable_gates": true,
+    "enable_measure": true
+  }
+}

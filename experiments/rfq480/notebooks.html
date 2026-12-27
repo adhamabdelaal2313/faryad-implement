@@ -1,0 +1,1710 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<title>RFQ480 | Executed notebooks</title>
+<style>
+body{font:16px/1.5 Arial,sans-serif;margin:24px auto;max-width:1050px;padding:0 18px;color:#171717}
+pre{font:13px/1.45 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+details{padding:8px 10px;border:1px solid #ccc;margin:1em 0}
+summary{cursor:pointer} h1{margin-top:2em}h2{font-size:1.2em}
+table{border-collapse:collapse;font-size:13px}td,th{padding:4px 8px;border-bottom:1px solid #ddd;text-align:right}
+div{overflow:auto}a{color:#164b82} @media print{h1{break-before:page}table{font-size:9px}td,th{padding:3px}div{overflow:visible}}
+</style>
+<p>RFQ480 &nbsp; | &nbsp; Saved notebook outputs &nbsp; | &nbsp; IBM Fez</p>
+<nav><a href="#n1">Hardware</a> &nbsp; <a href="#n2">Verification</a> &nbsp; <a href="#n3">Backtest</a> &nbsp; <a href="#n4">Diagnosis</a></nav>
+<p>Expand a cell to see its original Python code. This reading copy runs no code and makes no network requests.</p>
+<section id="n1">
+<h1>Synthetic RFQs on IBM Fez
+This notebook generates new quantum measurements. We use Faryad’s longer projection circuit with 84 synthetic inputs and randomized job assignment. There are no chronological repeats or zero-input controls in this run.</h1>
+<p>The saved outputs document the actual run. Replaying the notebook normally reads local records only. The separate launcher explicitly enables live work and skips completed jobs. All row numbers start at zero except CSV line numbers and batch numbers.</p>
+<details><summary>Python cell [1]</summary><pre>from pathlib import Path
+import os, sys, logging, warnings
+logging.disable(logging.WARNING)
+root = next(p for p in [Path.cwd(), *Path.cwd().parents] if (p/&#x27;scripts/rfq480.py&#x27;).exists())
+sys.path.insert(0,str(root/&#x27;scripts&#x27;))
+import rfq480 as r
+import numpy as np, pandas as pd
+from IPython.display import display
+out = r.OUT
+live = os.getenv(&#x27;RFQ480_LIVE&#x27;)==&#x27;yes&#x27;
+r.prepare()
+rows,X,J,mu,sd = r.selection()
+print(&#x27;Original RFQs, selected RFQs, input features&#x27;,4136,len(rows),X.shape[1])
+print(&#x27;60 RFQs per day, randomly assigned to eight batches&#x27;)
+display(pd.crosstab(rows.day,rows.batch))
+display(rows.head())</pre></details>
+<pre>Original RFQs, selected RFQs, input features 4136 480 84
+60 RFQs per day, randomly assigned to eight batches
+</pre>
+<div><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>batch</th>
+      <th>1</th>
+      <th>2</th>
+      <th>3</th>
+      <th>4</th>
+      <th>5</th>
+      <th>6</th>
+      <th>7</th>
+      <th>8</th>
+    </tr>
+    <tr>
+      <th>day</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>6</td>
+      <td>5</td>
+      <td>11</td>
+      <td>11</td>
+      <td>7</td>
+      <td>8</td>
+      <td>7</td>
+      <td>5</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>6</td>
+      <td>10</td>
+      <td>6</td>
+      <td>6</td>
+      <td>7</td>
+      <td>12</td>
+      <td>5</td>
+      <td>8</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>6</td>
+      <td>7</td>
+      <td>6</td>
+      <td>8</td>
+      <td>13</td>
+      <td>8</td>
+      <td>8</td>
+      <td>4</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>10</td>
+      <td>9</td>
+      <td>8</td>
+      <td>8</td>
+      <td>7</td>
+      <td>6</td>
+      <td>2</td>
+      <td>10</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>8</td>
+      <td>6</td>
+      <td>10</td>
+      <td>4</td>
+      <td>4</td>
+      <td>9</td>
+      <td>7</td>
+      <td>12</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>11</td>
+      <td>7</td>
+      <td>6</td>
+      <td>4</td>
+      <td>9</td>
+      <td>7</td>
+      <td>8</td>
+      <td>8</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>9</td>
+      <td>7</td>
+      <td>8</td>
+      <td>6</td>
+      <td>8</td>
+      <td>3</td>
+      <td>10</td>
+      <td>9</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>4</td>
+      <td>9</td>
+      <td>5</td>
+      <td>13</td>
+      <td>5</td>
+      <td>7</td>
+      <td>13</td>
+      <td>4</td>
+    </tr>
+  </tbody>
+</table></div>
+<div><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>event</th>
+      <th>source_index</th>
+      <th>day</th>
+      <th>t</th>
+      <th>y</th>
+      <th>time_ms</th>
+      <th>csv_line</th>
+      <th>batch</th>
+      <th>job_row</th>
+      <th>key_number</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0.004523</td>
+      <td>0</td>
+      <td>390795</td>
+      <td>2</td>
+      <td>3</td>
+      <td>55</td>
+      <td>2</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>1</td>
+      <td>5</td>
+      <td>0</td>
+      <td>0.039636</td>
+      <td>0</td>
+      <td>3424552</td>
+      <td>7</td>
+      <td>2</td>
+      <td>31</td>
+      <td>3</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>2</td>
+      <td>7</td>
+      <td>0</td>
+      <td>0.055881</td>
+      <td>0</td>
+      <td>4828092</td>
+      <td>9</td>
+      <td>7</td>
+      <td>19</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>3</td>
+      <td>8</td>
+      <td>0</td>
+      <td>0.060374</td>
+      <td>0</td>
+      <td>5216335</td>
+      <td>10</td>
+      <td>6</td>
+      <td>1</td>
+      <td>2</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>4</td>
+      <td>9</td>
+      <td>0</td>
+      <td>0.065103</td>
+      <td>0</td>
+      <td>5624888</td>
+      <td>11</td>
+      <td>5</td>
+      <td>50</td>
+      <td>3</td>
+    </tr>
+  </tbody>
+</table></div>
+<h2>Encoding and circuit
+Each input is standardized using the full file, as in the previous audit. We multiply the hyperbolic tangent of one third of that value by 2π. This scaling uses no outcome column. It uses the distribution of later inputs, so the backtest is retrospective. The gate list gives the feature and multiplier used at each rotation. The same parameter can drive several rotations.</h2>
+<details><summary>Python cell [2]</summary><pre>from hsbcrep import pqfm
+ops = pqfm.pqfm(129,84,&#x27;longer&#x27;)
+print(&#x27;Data-dependent gates&#x27;,pqfm.n_data_gates(ops))
+display(pd.DataFrame({&#x27;input&#x27;:X.columns,&#x27;first RFQ&#x27;:X.iloc[0].values,&#x27;scaled J&#x27;:J[0]}).head(10))
+display(pd.read_csv(out/&#x27;gates.csv&#x27;).iloc[256:264])</pre></details>
+<pre>Data-dependent gates 1536
+</pre>
+<div><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>input</th>
+      <th>first RFQ</th>
+      <th>scaled J</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>is_buy</td>
+      <td>1.000000</td>
+      <td>2.335376</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>n_competitors</td>
+      <td>5.000000</td>
+      <td>1.499883</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>n_eq_1</td>
+      <td>0.000000</td>
+      <td>-0.320847</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>n_eq_2</td>
+      <td>0.000000</td>
+      <td>-0.501282</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>n_eq_3</td>
+      <td>0.000000</td>
+      <td>-0.650236</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>n_eq_4</td>
+      <td>0.000000</td>
+      <td>-1.320566</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>n_eq_5</td>
+      <td>1.000000</td>
+      <td>1.861826</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>delta</td>
+      <td>1.727226</td>
+      <td>2.100700</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>signed_aggressiveness</td>
+      <td>1.727226</td>
+      <td>1.430141</td>
+    </tr>
+    <tr>
+      <th>9</th>
+      <td>delta_abs</td>
+      <td>1.727226</td>
+      <td>0.981999</td>
+    </tr>
+  </tbody>
+</table></div>
+<div><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>gate_index</th>
+      <th>gate</th>
+      <th>logical_qubits</th>
+      <th>coefficient</th>
+      <th>feature</th>
+      <th>feature_index</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>256</th>
+      <td>256</td>
+      <td>ry</td>
+      <td>(128,)</td>
+      <td>2.426539</td>
+      <td>NaN</td>
+      <td>NaN</td>
+    </tr>
+    <tr>
+      <th>257</th>
+      <td>257</td>
+      <td>rz</td>
+      <td>(128,)</td>
+      <td>0.545474</td>
+      <td>NaN</td>
+      <td>NaN</td>
+    </tr>
+    <tr>
+      <th>258</th>
+      <td>258</td>
+      <td>rzz</td>
+      <td>(0, 1)</td>
+      <td>0.012500</td>
+      <td>is_buy</td>
+      <td>0.0</td>
+    </tr>
+    <tr>
+      <th>259</th>
+      <td>259</td>
+      <td>ryy</td>
+      <td>(0, 1)</td>
+      <td>0.012500</td>
+      <td>n_competitors</td>
+      <td>1.0</td>
+    </tr>
+    <tr>
+      <th>260</th>
+      <td>260</td>
+      <td>rxx</td>
+      <td>(0, 1)</td>
+      <td>0.012500</td>
+      <td>n_eq_1</td>
+      <td>2.0</td>
+    </tr>
+    <tr>
+      <th>261</th>
+      <td>261</td>
+      <td>rzz</td>
+      <td>(2, 3)</td>
+      <td>0.012500</td>
+      <td>n_eq_2</td>
+      <td>3.0</td>
+    </tr>
+    <tr>
+      <th>262</th>
+      <td>262</td>
+      <td>ryy</td>
+      <td>(2, 3)</td>
+      <td>0.012500</td>
+      <td>n_eq_3</td>
+      <td>4.0</td>
+    </tr>
+    <tr>
+      <th>263</th>
+      <td>263</td>
+      <td>rxx</td>
+      <td>(2, 3)</td>
+      <td>0.012500</td>
+      <td>n_eq_4</td>
+      <td>5.0</td>
+    </tr>
+  </tbody>
+</table></div>
+<h2>Hardware preparation
+The helper uses the original 129-qubit chain and Faryad&#x27;s build_isa and make_estimator. We request 1,024 shots with gate and measurement twirling and TREX readout correction. The logical and compiled circuits are saved in QPY format. Only scaled values enter the circuit.</h2>
+<details><summary>Python cell [3]</summary><pre>if live:
+    runner = r.Live()
+print(r.read(out/&#x27;circuit.json&#x27;)[&#x27;counts&#x27;])
+print(&#x27;Physical qubits in logical order&#x27;,r.read(out/&#x27;design.json&#x27;)[&#x27;chain&#x27;])</pre></details>
+<pre>2026-12-27T08:57:08+00:00  Checking key 1 for access and available time.
+</pre>
+<pre>2026-12-27T08:57:20+00:00  Key 1, ibm_fez operational, 0 pending, 105 seconds available.
+</pre>
+<pre>2026-12-27T08:57:22+00:00  Circuit ready. 129 qubits, 84 parameters, 3072 CZ gates, two-qubit depth 48, 387 observables.
+</pre>
+<pre>{&#x27;rz&#x27;: 11729, &#x27;sx&#x27;: 4937, &#x27;cz&#x27;: 3072}
+Physical qubits in logical order [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 19, 35, 34, 33, 32, 31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21, 36, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 59, 75, 74, 73, 72, 71, 70, 69, 68, 67, 66, 65, 64, 63, 62, 61, 76, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 99, 115, 114, 113, 112, 111, 110, 109, 108, 107, 106, 105, 104, 103, 102, 101, 116, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 139, 155, 154, 153, 152, 151, 150, 149, 148, 147, 146, 145, 144, 143, 142, 141, 140]
+</pre>
+<h2>First job and cost check</h2>
+<details><summary>Python cell [4]</summary><pre>group = [1]
+if live:
+    runner.batch(group)
+for i in group:
+    d = out/f&#x27;job{i}&#x27;
+    rec = r.read(d/&#x27;record.json&#x27;)
+    print(&#x27;Job&#x27;,i,rec[&#x27;id&#x27;],rec[&#x27;status&#x27;],rec[&#x27;seconds&#x27;],&#x27;QPU seconds&#x27;)
+    print(&#x27;IBM timestamps&#x27;,rec[&#x27;timestamps&#x27;])
+    print(&#x27;Outputs and standard errors&#x27;,np.load(d/&#x27;evs.npy&#x27;).shape,np.load(d/&#x27;std.npy&#x27;).shape)
+    assert rec[&#x27;ev_sha256&#x27;]==r.digest(d/&#x27;evs.npy&#x27;)</pre></details>
+<pre>Job 1 dcocum1kg2os73errmjg verified 66.0 QPU seconds
+IBM timestamps {&#x27;created&#x27;: &#x27;2026-12-27T08:42:00.885412Z&#x27;, &#x27;finished&#x27;: &#x27;2026-12-27T08:44:28.283906Z&#x27;, &#x27;running&#x27;: &#x27;2026-12-27T08:42:02.028555Z&#x27;}
+Outputs and standard errors (60, 3, 129) (60, 3, 129)
+</pre>
+<h2>Collect batches 4, 3</h2>
+<details><summary>Python cell [5]</summary><pre>group = [4, 3]
+if live:
+    runner.batch(group)
+for i in group:
+    d = out/f&#x27;job{i}&#x27;
+    rec = r.read(d/&#x27;record.json&#x27;)
+    print(&#x27;Job&#x27;,i,rec[&#x27;id&#x27;],rec[&#x27;status&#x27;],rec[&#x27;seconds&#x27;],&#x27;QPU seconds&#x27;)
+    print(&#x27;IBM timestamps&#x27;,rec[&#x27;timestamps&#x27;])
+    print(&#x27;Outputs and standard errors&#x27;,np.load(d/&#x27;evs.npy&#x27;).shape,np.load(d/&#x27;std.npy&#x27;).shape)
+    assert rec[&#x27;ev_sha256&#x27;]==r.digest(d/&#x27;evs.npy&#x27;)</pre></details>
+<pre>Job 4 dcod0dkf4m3s73clnv30 verified 66.0 QPU seconds
+IBM timestamps {&#x27;created&#x27;: &#x27;2026-12-27T08:45:42.81361Z&#x27;, &#x27;finished&#x27;: &#x27;2026-12-27T08:48:07.497752Z&#x27;, &#x27;running&#x27;: &#x27;2026-12-27T08:45:44.197327Z&#x27;}
+Outputs and standard errors (60, 3, 129) (60, 3, 129)
+Job 3 dcod0sm3bgfs73dvv760 verified 66.0 QPU seconds
+IBM timestamps {&#x27;created&#x27;: &#x27;2026-12-27T08:46:42.686856Z&#x27;, &#x27;finished&#x27;: &#x27;2026-12-27T08:49:54.627532Z&#x27;, &#x27;running&#x27;: &#x27;2026-12-27T08:46:44.33329Z&#x27;}
+Outputs and standard errors (60, 3, 129) (60, 3, 129)
+</pre>
+<h2>Collect batches 7, 6, 2</h2>
+<details><summary>Python cell [6]</summary><pre>group = [7, 6, 2]
+if live:
+    runner.batch(group)
+for i in group:
+    d = out/f&#x27;job{i}&#x27;
+    rec = r.read(d/&#x27;record.json&#x27;)
+    print(&#x27;Job&#x27;,i,rec[&#x27;id&#x27;],rec[&#x27;status&#x27;],rec[&#x27;seconds&#x27;],&#x27;QPU seconds&#x27;)
+    print(&#x27;IBM timestamps&#x27;,rec[&#x27;timestamps&#x27;])
+    print(&#x27;Outputs and standard errors&#x27;,np.load(d/&#x27;evs.npy&#x27;).shape,np.load(d/&#x27;std.npy&#x27;).shape)
+    assert rec[&#x27;ev_sha256&#x27;]==r.digest(d/&#x27;evs.npy&#x27;)</pre></details>
+<pre>2026-12-27T08:57:26+00:00  Sending job 7 on key 1. Only 60 sets of 84 scaled inputs, no targets.
+</pre>
+<pre>2026-12-27T08:57:30+00:00  Job 7 accepted as dcod5ucs3rfc73bhp0o0
+</pre>
+<pre>2026-12-27T08:57:30+00:00  Checking key 2 for access and available time.
+</pre>
+<pre>2026-12-27T08:57:51+00:00  Key 2, ibm_fez operational, 0 pending, 138 seconds available.
+</pre>
+<pre>2026-12-27T08:57:59+00:00  Sending job 6 on key 2. Only 60 sets of 84 scaled inputs, no targets.
+</pre>
+<pre>2026-12-27T08:58:02+00:00  Job 6 accepted as dcod66e3bgfs73dvvepg
+</pre>
+<pre>2026-12-27T08:58:02+00:00  Checking key 3 for access and available time.
+</pre>
+<pre>2026-12-27T08:58:18+00:00  Key 3, ibm_fez operational, 0 pending, 270 seconds available.
+</pre>
+<pre>2026-12-27T08:58:24+00:00  Sending job 2 on key 3. Only 60 sets of 84 scaled inputs, no targets.
+</pre>
+<pre>2026-12-27T08:58:27+00:00  Job 2 accepted as dcod6csf4m3s73clo73g
+</pre>
+<pre>2026-12-27T08:58:28+00:00  Job 7 dcod5ucs3rfc73bhp0o0 RUNNING
+</pre>
+<pre>2026-12-27T09:00:00+00:00  Job 7 dcod5ucs3rfc73bhp0o0 DONE
+</pre>
+<pre>2026-12-27T09:00:02+00:00  Job 7 verified, 66.0 seconds charged. Key 1 has 39 seconds left.
+</pre>
+<pre>2026-12-27T09:00:05+00:00  Job 6 dcod66e3bgfs73dvvepg RUNNING
+</pre>
+<pre>2026-12-27T09:01:23+00:00  Job 6 dcod66e3bgfs73dvvepg DONE
+</pre>
+<pre>2026-12-27T09:01:28+00:00  Job 6 verified, 66.0 seconds charged. Key 2 has 72 seconds left.
+</pre>
+<pre>2026-12-27T09:01:28+00:00  Job 2 dcod6csf4m3s73clo73g RUNNING
+</pre>
+<pre>2026-12-27T09:03:32+00:00  Job 2 dcod6csf4m3s73clo73g DONE
+</pre>
+<pre>2026-12-27T09:03:37+00:00  Job 2 verified, 66.0 seconds charged. Key 3 has 204 seconds left.
+</pre>
+<pre>Job 7 dcod5ucs3rfc73bhp0o0 verified 66.0 QPU seconds
+IBM timestamps {&#x27;created&#x27;: &#x27;2026-12-27T08:57:30.050637Z&#x27;, &#x27;finished&#x27;: &#x27;2026-12-27T08:59:59.759497Z&#x27;, &#x27;running&#x27;: &#x27;2026-12-27T08:57:31.516338Z&#x27;}
+Outputs and standard errors (60, 3, 129) (60, 3, 129)
+Job 6 dcod66e3bgfs73dvvepg verified 66.0 QPU seconds
+IBM timestamps {&#x27;created&#x27;: &#x27;2026-12-27T08:58:01.649838Z&#x27;, &#x27;finished&#x27;: &#x27;2026-12-27T09:01:21.173235Z&#x27;, &#x27;running&#x27;: &#x27;2026-12-27T08:58:02.914622Z&#x27;}
+Outputs and standard errors (60, 3, 129) (60, 3, 129)
+Job 2 dcod6csf4m3s73clo73g verified 66.0 QPU seconds
+IBM timestamps {&#x27;created&#x27;: &#x27;2026-12-27T08:58:27.266158Z&#x27;, &#x27;finished&#x27;: &#x27;2026-12-27T09:03:23.189065Z&#x27;, &#x27;running&#x27;: &#x27;2026-12-27T08:58:28.35915Z&#x27;}
+Outputs and standard errors (60, 3, 129) (60, 3, 129)
+</pre>
+<h2>Collect batches 5</h2>
+<details><summary>Python cell [7]</summary><pre>group = [5]
+if live:
+    runner.batch(group)
+for i in group:
+    d = out/f&#x27;job{i}&#x27;
+    rec = r.read(d/&#x27;record.json&#x27;)
+    print(&#x27;Job&#x27;,i,rec[&#x27;id&#x27;],rec[&#x27;status&#x27;],rec[&#x27;seconds&#x27;],&#x27;QPU seconds&#x27;)
+    print(&#x27;IBM timestamps&#x27;,rec[&#x27;timestamps&#x27;])
+    print(&#x27;Outputs and standard errors&#x27;,np.load(d/&#x27;evs.npy&#x27;).shape,np.load(d/&#x27;std.npy&#x27;).shape)
+    assert rec[&#x27;ev_sha256&#x27;]==r.digest(d/&#x27;evs.npy&#x27;)</pre></details>
+<pre>2026-12-27T09:03:41+00:00  Sending job 5 on key 3. Only 60 sets of 84 scaled inputs, no targets.
+</pre>
+<pre>2026-12-27T09:03:43+00:00  Job 5 accepted as dcod8rhkg2os73ers530
+</pre>
+<pre>2026-12-27T09:03:43+00:00  Job 5 dcod8rhkg2os73ers530 QUEUED
+</pre>
+<pre>2026-12-27T09:03:58+00:00  Job 5 dcod8rhkg2os73ers530 RUNNING
+</pre>
+<pre>2026-12-27T09:06:16+00:00  Job 5 dcod8rhkg2os73ers530 DONE
+</pre>
+<pre>2026-12-27T09:06:20+00:00  Job 5 verified, 66.0 seconds charged. Key 3 has 138 seconds left.
+</pre>
+<pre>Job 5 dcod8rhkg2os73ers530 verified 66.0 QPU seconds
+IBM timestamps {&#x27;created&#x27;: &#x27;2026-12-27T09:03:42.712733Z&#x27;, &#x27;finished&#x27;: &#x27;2026-12-27T09:06:08.703357Z&#x27;, &#x27;running&#x27;: &#x27;2026-12-27T09:03:43.862956Z&#x27;}
+Outputs and standard errors (60, 3, 129) (60, 3, 129)
+</pre>
+<h2>Collect batches 8</h2>
+<details><summary>Python cell [8]</summary><pre>group = [8]
+if live:
+    runner.batch(group)
+for i in group:
+    d = out/f&#x27;job{i}&#x27;
+    rec = r.read(d/&#x27;record.json&#x27;)
+    print(&#x27;Job&#x27;,i,rec[&#x27;id&#x27;],rec[&#x27;status&#x27;],rec[&#x27;seconds&#x27;],&#x27;QPU seconds&#x27;)
+    print(&#x27;IBM timestamps&#x27;,rec[&#x27;timestamps&#x27;])
+    print(&#x27;Outputs and standard errors&#x27;,np.load(d/&#x27;evs.npy&#x27;).shape,np.load(d/&#x27;std.npy&#x27;).shape)
+    assert rec[&#x27;ev_sha256&#x27;]==r.digest(d/&#x27;evs.npy&#x27;)</pre></details>
+<pre>2026-12-27T09:06:22+00:00  Sending job 8 on key 3. Only 60 sets of 84 scaled inputs, no targets.
+</pre>
+<pre>2026-12-27T09:06:24+00:00  Job 8 accepted as dcoda3u3bgfs73dvvis0
+</pre>
+<pre>2026-12-27T09:06:24+00:00  Job 8 dcoda3u3bgfs73dvvis0 QUEUED
+</pre>
+<pre>2026-12-27T09:06:40+00:00  Job 8 dcoda3u3bgfs73dvvis0 RUNNING
+</pre>
+<pre>2026-12-27T09:09:00+00:00  Job 8 dcoda3u3bgfs73dvvis0 DONE
+</pre>
+<pre>2026-12-27T09:09:02+00:00  Job 8 verified, 66.0 seconds charged. Key 3 has 72 seconds left.
+</pre>
+<pre>Job 8 dcoda3u3bgfs73dvvis0 verified 66.0 QPU seconds
+IBM timestamps {&#x27;created&#x27;: &#x27;2026-12-27T09:06:24.031748Z&#x27;, &#x27;finished&#x27;: &#x27;2026-12-27T09:08:49.166876Z&#x27;, &#x27;running&#x27;: &#x27;2026-12-27T09:06:25.213506Z&#x27;}
+Outputs and standard errors (60, 3, 129) (60, 3, 129)
+</pre>
+<details><summary>Python cell [9]</summary><pre>records = [r.read(out/f&#x27;job{i}/record.json&#x27;) for i in range(1,9)]
+assert len(set(j[&#x27;id&#x27;] for j in records))==8
+print(&#x27;Total billed QPU seconds&#x27;,sum(j[&#x27;seconds&#x27;] for j in records))
+print(&#x27;Remaining seconds by key at last collection&#x27;,{j[&#x27;key&#x27;]:j[&#x27;after&#x27;][&#x27;usage_remaining_seconds&#x27;] for j in records})</pre></details>
+<pre>Total billed QPU seconds 528.0
+Remaining seconds by key at last collection {1: 39, 3: 72, 2: 72}
+</pre>
+</section>
+<section id="n2">
+<h1>From an RFQ to its IBM measurements</h1>
+<p>An RFQ is a request for a price. This run used 480 simulated requests. For each request the circuit takes 84 inputs, then IBM estimates X, Y and Z for each of 129 qubits. Those 387 numbers are the projected quantum feature map (PQFM) for that request.</p>
+<p>This notebook works offline. The file ibm_native.npz in each batch contains the two arrays retrieved again through IBM Runtime. They are estimates and standard errors, not individual shot bitstrings. The separate readback script uses IBM job IDs to fetch them without submitting work.</p>
+<details><summary>Python cell [1]</summary><pre>from pathlib import Path
+import sys
+root = next(p for p in [Path.cwd(), *Path.cwd().parents] if (p/&#x27;scripts/rfq480.py&#x27;).exists())
+sys.path.insert(0,str(root/&#x27;scripts&#x27;))
+from rfq480 import OUT, read, digest, selection, prepare, np, pd, LABELS
+from rfq480_analysis import assemble, fidelity, comparison, evaluate, BT
+from IPython.display import display
+prepare()
+events, X, J, mu, sigma = selection()</pre></details>
+<h2>1. Check what IBM received</h2>
+<p>The following test compares the circuits saved by IBM with the submitted circuit. It checks each input parameter, the physical qubit behind every measurement and the order of the returned numbers. It also compares every measurement and standard error from the second download with the first. A mismatch stops this notebook.</p>
+<details><summary>Python cell [2]</summary><pre>from rfq480_verify import verify_one
+verified=pd.DataFrame([verify_one(i) for i in range(1,9)])
+verified.to_csv(OUT/&#x27;verification.csv&#x27;,index=False)
+display(verified.drop(columns=[&#x27;calibration&#x27;,&#x27;retrieved_utc&#x27;]))
+print(&#x27;Total parameter values checked&#x27;,verified.inputs_checked.sum())
+print(&#x27;Total measurements checked&#x27;,verified.values_checked.sum())
+print(&#x27;Total standard errors checked&#x27;,verified.errors_checked.sum())</pre></details>
+<div><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>batch</th>
+      <th>job_id</th>
+      <th>shots</th>
+      <th>inputs_checked</th>
+      <th>axes_checked</th>
+      <th>values_checked</th>
+      <th>errors_checked</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>1</td>
+      <td>dcocum1kg2os73errmjg</td>
+      <td>1024</td>
+      <td>5040</td>
+      <td>387</td>
+      <td>23220</td>
+      <td>23220</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>2</td>
+      <td>dcod6csf4m3s73clo73g</td>
+      <td>1024</td>
+      <td>5040</td>
+      <td>387</td>
+      <td>23220</td>
+      <td>23220</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>3</td>
+      <td>dcod0sm3bgfs73dvv760</td>
+      <td>1024</td>
+      <td>5040</td>
+      <td>387</td>
+      <td>23220</td>
+      <td>23220</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>4</td>
+      <td>dcod0dkf4m3s73clnv30</td>
+      <td>1024</td>
+      <td>5040</td>
+      <td>387</td>
+      <td>23220</td>
+      <td>23220</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>5</td>
+      <td>dcod8rhkg2os73ers530</td>
+      <td>1024</td>
+      <td>5040</td>
+      <td>387</td>
+      <td>23220</td>
+      <td>23220</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>6</td>
+      <td>dcod66e3bgfs73dvvepg</td>
+      <td>1024</td>
+      <td>5040</td>
+      <td>387</td>
+      <td>23220</td>
+      <td>23220</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>7</td>
+      <td>dcod5ucs3rfc73bhp0o0</td>
+      <td>1024</td>
+      <td>5040</td>
+      <td>387</td>
+      <td>23220</td>
+      <td>23220</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>8</td>
+      <td>dcoda3u3bgfs73dvvis0</td>
+      <td>1024</td>
+      <td>5040</td>
+      <td>387</td>
+      <td>23220</td>
+      <td>23220</td>
+    </tr>
+  </tbody>
+</table></div>
+<pre>Total parameter values checked 40320
+Total measurements checked 185760
+Total standard errors checked 185760
+</pre>
+<h2>2. Time and billing</h2>
+<p>Batch numbers describe data assignment. IBM job IDs show the actual order of submission when sorted by creation time. Billing covers the time IBM charged to each account. Waiting in the queue, fetching results and analysis take additional time. The timestamps below come from IBM in UTC.</p>
+<details><summary>Python cell [3]</summary><pre>trace, jobs, H, S = assemble()
+display(jobs.sort_values(&#x27;created&#x27;)[[&#x27;batch&#x27;,&#x27;key&#x27;,&#x27;job_id&#x27;,&#x27;created&#x27;,&#x27;running&#x27;,&#x27;finished&#x27;,&#x27;qpu_seconds&#x27;]])
+by_key=jobs.sort_values(&#x27;created&#x27;).groupby(&#x27;key&#x27;).agg(jobs=(&#x27;job_id&#x27;,&#x27;size&#x27;),before=(&#x27;before_s&#x27;,&#x27;first&#x27;),billed=(&#x27;qpu_seconds&#x27;,&#x27;sum&#x27;),remaining=(&#x27;after_s&#x27;,&#x27;last&#x27;))
+display(by_key)
+print(&#x27;Billed seconds&#x27;,by_key.billed.sum(),&#x27;   Remaining at last collection&#x27;,by_key.remaining.sum())
+print(&#x27;Feature matrix&#x27;,H.shape, &#x27;    Standard errors&#x27;,S.shape)</pre></details>
+<div><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>batch</th>
+      <th>key</th>
+      <th>job_id</th>
+      <th>created</th>
+      <th>running</th>
+      <th>finished</th>
+      <th>qpu_seconds</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>1</td>
+      <td>1</td>
+      <td>dcocum1kg2os73errmjg</td>
+      <td>2026-12-27T08:42:00.885412Z</td>
+      <td>2026-12-27T08:42:02.028555Z</td>
+      <td>2026-12-27T08:44:28.283906Z</td>
+      <td>66.0</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>4</td>
+      <td>1</td>
+      <td>dcod0dkf4m3s73clnv30</td>
+      <td>2026-12-27T08:45:42.81361Z</td>
+      <td>2026-12-27T08:45:44.197327Z</td>
+      <td>2026-12-27T08:48:07.497752Z</td>
+      <td>66.0</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>3</td>
+      <td>2</td>
+      <td>dcod0sm3bgfs73dvv760</td>
+      <td>2026-12-27T08:46:42.686856Z</td>
+      <td>2026-12-27T08:46:44.33329Z</td>
+      <td>2026-12-27T08:49:54.627532Z</td>
+      <td>66.0</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>7</td>
+      <td>1</td>
+      <td>dcod5ucs3rfc73bhp0o0</td>
+      <td>2026-12-27T08:57:30.050637Z</td>
+      <td>2026-12-27T08:57:31.516338Z</td>
+      <td>2026-12-27T08:59:59.759497Z</td>
+      <td>66.0</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>6</td>
+      <td>2</td>
+      <td>dcod66e3bgfs73dvvepg</td>
+      <td>2026-12-27T08:58:01.649838Z</td>
+      <td>2026-12-27T08:58:02.914622Z</td>
+      <td>2026-12-27T09:01:21.173235Z</td>
+      <td>66.0</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>2</td>
+      <td>3</td>
+      <td>dcod6csf4m3s73clo73g</td>
+      <td>2026-12-27T08:58:27.266158Z</td>
+      <td>2026-12-27T08:58:28.35915Z</td>
+      <td>2026-12-27T09:03:23.189065Z</td>
+      <td>66.0</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>5</td>
+      <td>3</td>
+      <td>dcod8rhkg2os73ers530</td>
+      <td>2026-12-27T09:03:42.712733Z</td>
+      <td>2026-12-27T09:03:43.862956Z</td>
+      <td>2026-12-27T09:06:08.703357Z</td>
+      <td>66.0</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>8</td>
+      <td>3</td>
+      <td>dcoda3u3bgfs73dvvis0</td>
+      <td>2026-12-27T09:06:24.031748Z</td>
+      <td>2026-12-27T09:06:25.213506Z</td>
+      <td>2026-12-27T09:08:49.166876Z</td>
+      <td>66.0</td>
+    </tr>
+  </tbody>
+</table></div>
+<div><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>jobs</th>
+      <th>before</th>
+      <th>billed</th>
+      <th>remaining</th>
+    </tr>
+    <tr>
+      <th>key</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>1</th>
+      <td>3</td>
+      <td>237</td>
+      <td>198.0</td>
+      <td>39</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>2</td>
+      <td>204</td>
+      <td>132.0</td>
+      <td>72</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>3</td>
+      <td>270</td>
+      <td>198.0</td>
+      <td>72</td>
+    </tr>
+  </tbody>
+</table></div>
+<pre>Billed seconds 528.0    Remaining at last collection 183
+Feature matrix (480, 387)     Standard errors (480, 387)
+</pre>
+<h2>3. Follow one request</h2>
+<p>Change event below to any integer from 0 through 479. The event is the chronological position in this experiment. The source index is the zero-based row of the original CSV, and csv_line counts the header as line 1. A job row is the position in the submitted batch, starting at zero. The target y stays on the local computer.</p>
+<details><summary>Python cell [4]</summary><pre>event=0
+row=trace.iloc[event]
+d=OUT/f&#x27;job{row.batch}&#x27;
+print(row.to_string())
+V=np.load(d/&#x27;ibm_bindings.npy&#x27;)
+order=read(OUT/&#x27;circuit.json&#x27;)[&#x27;columns&#x27;]
+expected=2*np.pi*np.tanh((X.iloc[event].values-mu)/np.where(sigma&gt;0,sigma,1)/3)
+np.testing.assert_allclose(V[row.job_row],expected[order],atol=1e-13)
+params=pd.DataFrame({&#x27;feature&#x27;:X.columns[order], &#x27;original&#x27;:X.iloc[event].values[order],
+                     &#x27;scaled&#x27;:expected[order], &#x27;IBM input&#x27;:V[row.job_row]})
+display(params.head(12))
+print(&#x27;All 84 values match.&#x27;)</pre></details>
+<pre>event                              0
+source_index                       0
+day                                0
+t                           0.004523
+y                                  0
+time_ms                       390795
+csv_line                           2
+batch                              3
+job_row                           55
+key_number                         2
+job_id          dcod0sm3bgfs73dvv760
+</pre>
+<div><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>feature</th>
+      <th>original</th>
+      <th>scaled</th>
+      <th>IBM input</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>is_buy</td>
+      <td>1.000000</td>
+      <td>2.335376</td>
+      <td>2.335376</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>n_competitors</td>
+      <td>5.000000</td>
+      <td>1.499883</td>
+      <td>1.499883</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>n_eq_1</td>
+      <td>0.000000</td>
+      <td>-0.320847</td>
+      <td>-0.320847</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>n_eq_2</td>
+      <td>0.000000</td>
+      <td>-0.501282</td>
+      <td>-0.501282</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>n_eq_3</td>
+      <td>0.000000</td>
+      <td>-0.650236</td>
+      <td>-0.650236</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>n_eq_4</td>
+      <td>0.000000</td>
+      <td>-1.320566</td>
+      <td>-1.320566</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>n_eq_5</td>
+      <td>1.000000</td>
+      <td>1.861826</td>
+      <td>1.861826</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>delta</td>
+      <td>1.727226</td>
+      <td>2.100700</td>
+      <td>2.100700</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>signed_aggressiveness</td>
+      <td>1.727226</td>
+      <td>1.430141</td>
+      <td>1.430141</td>
+    </tr>
+    <tr>
+      <th>9</th>
+      <td>delta_abs</td>
+      <td>1.727226</td>
+      <td>0.981999</td>
+      <td>0.981999</td>
+    </tr>
+    <tr>
+      <th>10</th>
+      <td>delta_sq</td>
+      <td>2.983309</td>
+      <td>0.022078</td>
+      <td>0.022078</td>
+    </tr>
+    <tr>
+      <th>11</th>
+      <td>side_x_delta</td>
+      <td>1.727226</td>
+      <td>2.618374</td>
+      <td>2.618374</td>
+    </tr>
+  </tbody>
+</table></div>
+<pre>All 84 values match.
+</pre>
+<p>The gate list in gates.csv maps features to rotations. A single input can affect many measurements. The values below are three different measurements of each qubit, with a separate uncertainty estimate for each.</p>
+<details><summary>Python cell [5]</summary><pre>raw=np.load(d/&#x27;ibm_native.npz&#x27;)
+np.testing.assert_array_equal(raw[&#x27;evs&#x27;][:,row.job_row],H[event])
+np.testing.assert_array_equal(raw[&#x27;stds&#x27;][:,row.job_row],S[event])
+view=pd.DataFrame({&#x27;feature&#x27;:LABELS,&#x27;physical qubit&#x27;:read(OUT/&#x27;design.json&#x27;)[&#x27;chain&#x27;]*3,
+                   &#x27;IBM estimate&#x27;:H[event],&#x27;standard error&#x27;:S[event]})
+display(view.iloc[[q+offset for q in (0,64,128) for offset in (0,129,258)]])
+print(&#x27;The complete row matches all 387 estimates and all 387 errors.&#x27;)</pre></details>
+<div><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>feature</th>
+      <th>physical qubit</th>
+      <th>IBM estimate</th>
+      <th>standard error</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>X000</td>
+      <td>0</td>
+      <td>-0.010066</td>
+      <td>0.025737</td>
+    </tr>
+    <tr>
+      <th>129</th>
+      <td>Y000</td>
+      <td>0</td>
+      <td>0.446933</td>
+      <td>0.048894</td>
+    </tr>
+    <tr>
+      <th>258</th>
+      <td>Z000</td>
+      <td>0</td>
+      <td>-0.108713</td>
+      <td>0.038185</td>
+    </tr>
+    <tr>
+      <th>64</th>
+      <td>X064</td>
+      <td>76</td>
+      <td>-0.065422</td>
+      <td>0.028700</td>
+    </tr>
+    <tr>
+      <th>193</th>
+      <td>Y064</td>
+      <td>76</td>
+      <td>0.500165</td>
+      <td>0.025388</td>
+    </tr>
+    <tr>
+      <th>322</th>
+      <td>Z064</td>
+      <td>76</td>
+      <td>0.531821</td>
+      <td>0.039557</td>
+    </tr>
+    <tr>
+      <th>128</th>
+      <td>X128</td>
+      <td>140</td>
+      <td>0.453343</td>
+      <td>0.030493</td>
+    </tr>
+    <tr>
+      <th>257</th>
+      <td>Y128</td>
+      <td>140</td>
+      <td>0.346556</td>
+      <td>0.026961</td>
+    </tr>
+    <tr>
+      <th>386</th>
+      <td>Z128</td>
+      <td>140</td>
+      <td>-0.751543</td>
+      <td>0.025780</td>
+    </tr>
+  </tbody>
+</table></div>
+<pre>The complete row matches all 387 estimates and all 387 errors.
+</pre>
+<h2>4. Check against the ideal circuit</h2>
+<p>The reference comes from Faryad&#x27;s Pauli propagation method without device noise. To limit CPU cost the calculation drops small terms. For two requests we also calculated all 387 ideal measurements using the exact light-cone method. This checks the approximation on those two rows only.</p>
+<p>For each measurement we compare how it changes across 480 requests on the hardware and in the reference. A correlation near one indicates a similar pattern of changes. Pooling all measurements into one number can look much better because the qubits have different baseline values.</p>
+<details><summary>Python cell [6]</summary><pre>sim=read(OUT/&#x27;simulation.json&#x27;)
+assert sim[&#x27;J_sha256&#x27;]==digest(OUT/&#x27;J.npy&#x27;)
+E=np.load(OUT/&#x27;ideal_approx.npy&#x27;).reshape(480,-1)
+exact=np.load(OUT/&#x27;exact_check.npy&#x27;).reshape(2,-1)
+print(&#x27;Checked events&#x27;,sim[&#x27;events&#x27;],&#x27;    Maximum absolute approximation error&#x27;,abs(E[sim[&#x27;events&#x27;]]-exact).max())
+f=fidelity(H,E)
+display(f.groupby(&#x27;axis&#x27;)[[&#x27;correlation&#x27;,&#x27;slope&#x27;,&#x27;mean_absolute_error&#x27;]].median().round(4))
+print(&#x27;Median correlation across 387 features&#x27;,round(f.correlation.median(),4))
+print(&#x27;Correlation pooling all entries&#x27;,round(np.corrcoef(H.ravel(),E.ravel())[0,1],4))</pre></details>
+<pre>Checked events [0, 479]     Maximum absolute approximation error 9.043562345656397e-06
+</pre>
+<div><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>correlation</th>
+      <th>slope</th>
+      <th>mean_absolute_error</th>
+    </tr>
+    <tr>
+      <th>axis</th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>X</th>
+      <td>0.3521</td>
+      <td>0.5968</td>
+      <td>0.1467</td>
+    </tr>
+    <tr>
+      <th>Y</th>
+      <td>0.3967</td>
+      <td>0.5865</td>
+      <td>0.1219</td>
+    </tr>
+    <tr>
+      <th>Z</th>
+      <td>0.3378</td>
+      <td>0.6084</td>
+      <td>0.1613</td>
+    </tr>
+  </tbody>
+</table></div>
+<pre>Median correlation across 387 features 0.3627
+Correlation pooling all entries 0.9256
+</pre>
+<h2>5. Execution history</h2>
+<p>One failed submission to batch 7 returned no ID. The IBM account history, tag search and unchanged balance were checked before retrying. Entries about AccountNotFoundError concern the separate verification script, which initially counted blank lines when selecting an account. The live launcher already skipped blank lines. The checks above use the successful downloads.</p>
+<details><summary>Python cell [7]</summary><pre>print((OUT/&#x27;execution.log&#x27;).read_text(encoding=&#x27;utf8&#x27;))</pre></details>
+<pre>2026-12-26T18:02:55+00:00  Selected 60 new RFQs per day for days 0 through 7. Previous 320 encodings match. No pilot or audit row reused.
+2026-12-26T18:06:39+00:00  Read failed (InvalidAccountError, cause ConnectionError), attempt 1 of 5.
+2026-12-26T18:06:44+00:00  Read failed (InvalidAccountError, cause ConnectionError), attempt 2 of 5.
+2026-12-26T18:06:53+00:00  Read failed (InvalidAccountError, cause ConnectionError), attempt 3 of 5.
+2026-12-26T18:07:06+00:00  Read failed (InvalidAccountError, cause ConnectionError), attempt 4 of 5.
+2026-12-26T18:08:15+00:00  Read failed (InvalidAccountError, cause ConnectTimeout), attempt 5 of 5.
+2026-12-26T18:08:16+00:00  Notebook cell 5 stopped (CellExecutionError).
+2026-12-26T18:14:04+00:00  Read failed (InvalidAccountError, cause ConnectionError), attempt 1 of 12.
+2026-12-26T18:14:49+00:00  Read failed (ConnectionError, cause NoneType), attempt 2 of 12.
+2026-12-26T18:16:40+00:00  Read failed (InvalidAccountError, cause ReadTimeout), attempt 3 of 12.
+2026-12-26T18:17:26+00:00  Read failed (ConnectionError, cause NoneType), attempt 4 of 12.
+2026-12-26T18:17:55+00:00  Read failed (InvalidAccountError, cause ConnectionError), attempt 5 of 12.
+2026-12-26T18:18:28+00:00  Read failed (InvalidAccountError, cause ConnectionError), attempt 6 of 12.
+2026-12-26T18:19:02+00:00  Read failed (InvalidAccountError, cause ConnectionError), attempt 7 of 12.
+2026-12-26T18:21:01+00:00  Read failed (ConnectionError, cause NoneType), attempt 8 of 12.
+2026-12-26T18:21:22+00:00  Read failed (InvalidAccountError, cause ConnectionError), attempt 9 of 12.
+2026-12-26T18:22:56+00:00  Read failed (InvalidAccountError, cause ReadTimeout), attempt 10 of 12.
+2026-12-26T18:26:37+00:00  Key 1, ibm_fez operational, 0 pending, 237 seconds available.
+2026-12-26T18:26:52+00:00  Read failed (ConnectionError, cause NoneType), attempt 1 of 12.
+2026-12-26T18:28:11+00:00  Read failed (InvalidAccountError, cause ReadTimeout), attempt 2 of 12.
+2026-12-26T18:28:32+00:00  Read failed (InvalidAccountError, cause ConnectionError), attempt 3 of 12.
+2026-12-26T18:30:22+00:00  Key 2, ibm_fez operational, 1 pending, 204 seconds available.
+2026-12-26T18:30:45+00:00  Read failed (InvalidAccountError, cause ConnectionError), attempt 1 of 12.
+2026-12-26T18:31:52+00:00  Read failed (InvalidAccountError, cause ReadTimeout), attempt 2 of 12.
+2026-12-26T18:32:15+00:00  Read failed (InvalidAccountError, cause ConnectionError), attempt 3 of 12.
+2026-12-26T18:32:30+00:00  Read failed (InvalidAccountError, cause ConnectionError), attempt 4 of 12.
+2026-12-26T18:32:59+00:00  Read failed (InvalidAccountError, cause ConnectionError), attempt 5 of 12.
+2026-12-26T18:34:24+00:00  Read failed (InvalidAccountError, cause ReadTimeout), attempt 6 of 12.
+2026-12-26T18:35:10+00:00  Read failed (InvalidAccountError, cause ConnectionError), attempt 7 of 12.
+2026-12-26T18:35:31+00:00  Read failed (InvalidAccountError, cause ConnectionError), attempt 8 of 12.
+2026-12-26T18:36:03+00:00  Read failed (InvalidAccountError, cause ConnectionError), attempt 9 of 12.
+2026-12-26T18:36:24+00:00  Read failed (InvalidAccountError, cause ConnectionError), attempt 10 of 12.
+2026-12-26T18:36:45+00:00  Read failed (InvalidAccountError, cause ConnectionError), attempt 11 of 12.
+2026-12-26T18:37:06+00:00  Read failed (InvalidAccountError, cause ConnectionError), attempt 12 of 12.
+2026-12-26T18:37:06+00:00  Notebook cell 5 stopped (CellExecutionError).
+2026-12-27T08:41:38+00:00  Checking key 1 for access and available time.
+2026-12-27T08:41:53+00:00  Key 1, ibm_fez operational, 0 pending, 237 seconds available.
+2026-12-27T08:41:56+00:00  Circuit ready. 129 qubits, 84 parameters, 3072 CZ gates, two-qubit depth 48, 387 observables.
+2026-12-27T08:41:59+00:00  Sending job 1 on key 1. Only 60 sets of 84 scaled inputs, no targets.
+2026-12-27T08:42:01+00:00  Job 1 accepted as dcocum1kg2os73errmjg
+2026-12-27T08:42:01+00:00  Job 1 dcocum1kg2os73errmjg QUEUED
+2026-12-27T08:42:16+00:00  Job 1 dcocum1kg2os73errmjg RUNNING
+2026-12-27T08:44:55+00:00  Job 1 dcocum1kg2os73errmjg DONE
+2026-12-27T08:45:29+00:00  Job 1 verified, 66.0 seconds charged. Key 1 has 171 seconds left.
+2026-12-27T08:45:36+00:00  Sending job 4 on key 1. Only 60 sets of 84 scaled inputs, no targets.
+2026-12-27T08:45:43+00:00  Job 4 accepted as dcod0dkf4m3s73clnv30
+2026-12-27T08:45:43+00:00  Checking key 2 for access and available time.
+2026-12-27T08:46:19+00:00  Key 2, ibm_fez operational, 0 pending, 204 seconds available.
+2026-12-27T08:46:29+00:00  Sending job 3 on key 2. Only 60 sets of 84 scaled inputs, no targets.
+2026-12-27T08:46:43+00:00  Job 3 accepted as dcod0sm3bgfs73dvv760
+2026-12-27T08:46:45+00:00  Job 4 dcod0dkf4m3s73clnv30 RUNNING
+2026-12-27T08:48:41+00:00  Job 4 dcod0dkf4m3s73clnv30 DONE
+2026-12-27T08:48:57+00:00  Job 4 verified, 66.0 seconds charged. Key 1 has 105 seconds left.
+2026-12-27T08:48:58+00:00  Job 3 dcod0sm3bgfs73dvv760 RUNNING
+2026-12-27T08:49:29+00:00  Read failed (InvalidAccountError, cause ConnectionError), attempt 1 of 8.
+2026-12-27T08:50:13+00:00  Job 3 dcod0sm3bgfs73dvv760 DONE
+2026-12-27T08:50:38+00:00  Job 3 verified, 66.0 seconds charged. Key 2 has 138 seconds left.
+2026-12-27T08:50:46+00:00  Sending job 7 on key 1. Only 60 sets of 84 scaled inputs, no targets.
+2026-12-27T08:51:13+00:00  Notebook cell 11 stopped (CellExecutionError).
+2026-12-27T08:51:31+00:00  Read failed (AccountNotFoundError, cause NoneType), attempt 1 of 8.
+2026-12-27T08:51:35+00:00  Read failed (AccountNotFoundError, cause NoneType), attempt 2 of 8.
+2026-12-27T08:51:43+00:00  Read failed (AccountNotFoundError, cause NoneType), attempt 3 of 8.
+2026-12-27T08:51:55+00:00  Read failed (AccountNotFoundError, cause NoneType), attempt 4 of 8.
+2026-12-27T08:52:11+00:00  Read failed (AccountNotFoundError, cause NoneType), attempt 5 of 8.
+2026-12-27T08:52:31+00:00  Read failed (AccountNotFoundError, cause NoneType), attempt 6 of 8.
+2026-12-27T08:52:51+00:00  Read failed (AccountNotFoundError, cause NoneType), attempt 7 of 8.
+2026-12-27T08:53:11+00:00  Read failed (AccountNotFoundError, cause NoneType), attempt 8 of 8.
+2026-12-27T08:56:01+00:00  IBM reconciliation of job 7. Remaining time 105 s.
+2026-12-27T08:56:28+00:00  IBM reconciliation of job 7. Remaining time 105 s.
+2026-12-27T08:56:30+00:00  IBM returned 0 jobs with tag rfq480-data-7.
+After IBMRuntimeError, job 7 had no IBM ID. Checked key 1 history twice, unchanged usage, zero matching tags. Archived unaccepted_attempt_1.json before retry. AccountNotFoundError in separate readback script was from blank lines in key list, now filtered.
+2026-12-27T08:57:08+00:00  Checking key 1 for access and available time.
+2026-12-27T08:57:20+00:00  Key 1, ibm_fez operational, 0 pending, 105 seconds available.
+2026-12-27T08:57:22+00:00  Circuit ready. 129 qubits, 84 parameters, 3072 CZ gates, two-qubit depth 48, 387 observables.
+2026-12-27T08:57:26+00:00  Sending job 7 on key 1. Only 60 sets of 84 scaled inputs, no targets.
+2026-12-27T08:57:30+00:00  Job 7 accepted as dcod5ucs3rfc73bhp0o0
+2026-12-27T08:57:30+00:00  Checking key 2 for access and available time.
+2026-12-27T08:57:51+00:00  Key 2, ibm_fez operational, 0 pending, 138 seconds available.
+2026-12-27T08:57:59+00:00  Sending job 6 on key 2. Only 60 sets of 84 scaled inputs, no targets.
+2026-12-27T08:58:02+00:00  Job 6 accepted as dcod66e3bgfs73dvvepg
+2026-12-27T08:58:02+00:00  Checking key 3 for access and available time.
+2026-12-27T08:58:18+00:00  Key 3, ibm_fez operational, 0 pending, 270 seconds available.
+2026-12-27T08:58:24+00:00  Sending job 2 on key 3. Only 60 sets of 84 scaled inputs, no targets.
+2026-12-27T08:58:27+00:00  Job 2 accepted as dcod6csf4m3s73clo73g
+2026-12-27T08:58:28+00:00  Job 7 dcod5ucs3rfc73bhp0o0 RUNNING
+2026-12-27T09:00:00+00:00  Job 7 dcod5ucs3rfc73bhp0o0 DONE
+2026-12-27T09:00:02+00:00  Job 7 verified, 66.0 seconds charged. Key 1 has 39 seconds left.
+2026-12-27T09:00:05+00:00  Job 6 dcod66e3bgfs73dvvepg RUNNING
+2026-12-27T09:01:23+00:00  Job 6 dcod66e3bgfs73dvvepg DONE
+2026-12-27T09:01:28+00:00  Job 6 verified, 66.0 seconds charged. Key 2 has 72 seconds left.
+2026-12-27T09:01:28+00:00  Job 2 dcod6csf4m3s73clo73g RUNNING
+2026-12-27T09:03:32+00:00  Job 2 dcod6csf4m3s73clo73g DONE
+2026-12-27T09:03:37+00:00  Job 2 verified, 66.0 seconds charged. Key 3 has 204 seconds left.
+2026-12-27T09:03:41+00:00  Sending job 5 on key 3. Only 60 sets of 84 scaled inputs, no targets.
+2026-12-27T09:03:43+00:00  Job 5 accepted as dcod8rhkg2os73ers530
+2026-12-27T09:03:43+00:00  Job 5 dcod8rhkg2os73ers530 QUEUED
+2026-12-27T09:03:58+00:00  Job 5 dcod8rhkg2os73ers530 RUNNING
+2026-12-27T09:06:16+00:00  Job 5 dcod8rhkg2os73ers530 DONE
+2026-12-27T09:06:20+00:00  Job 5 verified, 66.0 seconds charged. Key 3 has 138 seconds left.
+2026-12-27T09:06:22+00:00  Sending job 8 on key 3. Only 60 sets of 84 scaled inputs, no targets.
+2026-12-27T09:06:24+00:00  Job 8 accepted as dcoda3u3bgfs73dvvis0
+2026-12-27T09:06:24+00:00  Job 8 dcoda3u3bgfs73dvvis0 QUEUED
+2026-12-27T09:06:40+00:00  Job 8 dcoda3u3bgfs73dvvis0 RUNNING
+2026-12-27T09:09:00+00:00  Job 8 dcoda3u3bgfs73dvvis0 DONE
+2026-12-27T09:09:02+00:00  Job 8 verified, 66.0 seconds charged. Key 3 has 72 seconds left.
+
+</pre>
+</section>
+<section id="n3">
+<h1>Synthetic RFQ backtest</h1>
+<p>We use the primary rolling comparison from Faryad’s H5 notebook on our own synthetic requests. Hardware features come from eight IBM jobs. The computer fits the predictors after the hardware measurements have been collected.</p>
+<p>The purpose is to see whether the measured features rank filled requests above unfilled requests. An AUC of 0.5 means chance ranking. Higher is better. This run used randomized job assignment only. It cannot reproduce the chronological or zero-input control comparisons.</p>
+<details><summary>Python cell [1]</summary><pre>from pathlib import Path
+import sys
+root = next(p for p in [Path.cwd(), *Path.cwd().parents] if (p/&#x27;scripts/rfq480.py&#x27;).exists())
+sys.path.insert(0,str(root/&#x27;scripts&#x27;))
+from rfq480 import OUT, read, digest, selection, prepare, np, pd, LABELS
+from rfq480_analysis import assemble, fidelity, comparison, evaluate, BT
+from IPython.display import display
+prepare()
+events, X, J, mu, sigma = selection()</pre></details>
+<h2>Recreate the input sets</h2>
+<p>The original inputs, the approximate ideal circuit and the measured circuit all refer to the same events. The combined model receives both original and hardware columns. Full-file scaling matches the earlier synthetic experiment and uses future input distributions. This is a retrospective comparison.</p>
+<details><summary>Python cell [2]</summary><pre>trace,jobs,H,S=assemble()
+E=np.load(OUT/&#x27;ideal_approx.npy&#x27;).reshape(480,-1)
+A={&#x27;classical&#x27;:X.values,&#x27;simulation&#x27;:E,&#x27;hardware&#x27;:H,&#x27;combined&#x27;:np.column_stack([X.values,H])}
+for name,a in A.items(): print(name,a.shape)
+print(&#x27;Faryad backtest module&#x27;,Path(BT.__file__).name)
+print(&#x27;Training rows&#x27;,round(.36*len(trace)),&#x27;   Block size&#x27;,round(.04*len(trace)))</pre></details>
+<pre>classical (480, 84)
+simulation (480, 387)
+hardware (480, 387)
+combined (480, 471)
+Faryad backtest module backtest.py
+Training rows 173    Block size 19
+</pre>
+<h2>Rolling predictions</h2>
+<p>At each step the model uses the latest 173 eligible earlier events. It predicts the next block of up to 19 events. Faryad’s code chooses between logistic regression and XGBoost by three-fold cross-validation inside each training window. A gap of one or two days excludes the most recent history before training and reduces the number of eligible test rows.</p>
+<p>The saved predictions were generated with rfq480_analysis.py. Set refit to True to repeat the fits locally. No IBM access is needed. Each row is checked against the original outcome and the training window used for that prediction.</p>
+<details><summary>Python cell [3]</summary><pre>refit=False
+for gap in (0,1,2):
+    for name,a in A.items():
+        if gap and name==&#x27;combined&#x27;: continue
+        if refit: evaluate(name,a,trace,gap)
+        p=pd.read_csv(OUT/f&#x27;pred_{name}_{gap}.csv&#x27;)
+        np.testing.assert_array_equal(p.y,trace.y.values[p.i])
+        np.testing.assert_array_equal(p.source_index,trace.source_index.values[p.i])
+        assert (p.train_end_exclusive-p.train_start==173).all()
+        assert (p.train_end_exclusive&lt;=p.block_start).all() and (p.train_start&gt;=0).all()
+        if gap:
+            assert (trace.time_ms.values[p.train_end_exclusive-1] &lt; trace.time_ms.values[p.block_start]-gap*86400000).all()
+scores=comparison()
+display(scores[[&#x27;gap_days&#x27;,&#x27;input&#x27;,&#x27;n&#x27;,&#x27;pooled_auc&#x27;,&#x27;median_day_auc&#x27;,&#x27;difference_vs_classical&#x27;]].round(4))</pre></details>
+<div><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>gap_days</th>
+      <th>input</th>
+      <th>n</th>
+      <th>pooled_auc</th>
+      <th>median_day_auc</th>
+      <th>difference_vs_classical</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>0</td>
+      <td>classical</td>
+      <td>290</td>
+      <td>0.7605</td>
+      <td>0.7523</td>
+      <td>0.0000</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>0</td>
+      <td>simulation</td>
+      <td>290</td>
+      <td>0.7667</td>
+      <td>0.7690</td>
+      <td>0.0062</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>0</td>
+      <td>hardware</td>
+      <td>290</td>
+      <td>0.6126</td>
+      <td>0.6339</td>
+      <td>-0.1479</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>0</td>
+      <td>combined</td>
+      <td>290</td>
+      <td>0.7302</td>
+      <td>0.6903</td>
+      <td>-0.0303</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>1</td>
+      <td>classical</td>
+      <td>233</td>
+      <td>0.6629</td>
+      <td>0.6925</td>
+      <td>0.0000</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>1</td>
+      <td>simulation</td>
+      <td>233</td>
+      <td>0.7500</td>
+      <td>0.7813</td>
+      <td>0.0871</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>1</td>
+      <td>hardware</td>
+      <td>233</td>
+      <td>0.5798</td>
+      <td>0.5843</td>
+      <td>-0.0831</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>2</td>
+      <td>classical</td>
+      <td>176</td>
+      <td>0.7527</td>
+      <td>0.7972</td>
+      <td>0.0000</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>2</td>
+      <td>simulation</td>
+      <td>176</td>
+      <td>0.7921</td>
+      <td>0.8112</td>
+      <td>0.0394</td>
+    </tr>
+    <tr>
+      <th>9</th>
+      <td>2</td>
+      <td>hardware</td>
+      <td>176</td>
+      <td>0.6131</td>
+      <td>0.6224</td>
+      <td>-0.1396</td>
+    </tr>
+  </tbody>
+</table></div>
+<h2>Trace one prediction</h2>
+<p>The first 190 events have no zero-gap test prediction because the first complete block with enough training data begins at event 190. The remaining 290 are predicted in order. The source index and job row link each prediction back to the input table and IBM result.</p>
+<details><summary>Python cell [4]</summary><pre>linked=trace.copy()
+for name in A:
+    pred=pd.read_csv(OUT/f&#x27;pred_{name}_0.csv&#x27;).set_index(&#x27;i&#x27;)
+    linked[name]=linked.event.map(pred.p)
+linked.to_csv(OUT/&#x27;trace_predictions.csv&#x27;,index=False)
+print(linked.dropna().iloc[0].to_string())
+auc=scores[scores.gap_days==0].set_index(&#x27;input&#x27;).pooled_auc
+print(&#x27;Hardware minus original input AUC&#x27;,round(auc.hardware-auc.classical,4))
+print(&#x27;Combined minus original input AUC&#x27;,round(auc.combined-auc.classical,4))</pre></details>
+<pre>event                            190
+source_index                     672
+day                                3
+t                           3.166385
+y                                  0
+time_ms                    273575701
+csv_line                         674
+batch                              8
+job_row                           14
+key_number                         3
+job_id          dcoda3u3bgfs73dvvis0
+classical                   0.406489
+simulation                  0.213879
+hardware                    0.000072
+combined                    0.217388
+Hardware minus original input AUC -0.1479
+Combined minus original input AUC -0.0303
+</pre>
+<p>Each comparison within a gap uses identical test rows. Different gaps have different test populations. A difference in AUC on this sample does not establish an advantage or identify its cause. The 320-event audit used other requests and included control jobs. Those results are kept separate.</p>
+</section>
+<section id="n4">
+<h1>Why did the measured features perform worse?</h1>
+<p>These are exploratory checks after the main backtest. The original predictions are read from disk. The experiments below use the same 480 synthetic requests and do not contact IBM. Row 0 in the matrices is the earliest selected request. The first forecast is at row 190.</p>
+<details><summary>Python cell [1]</summary><pre>from pathlib import Path
+import os
+for var in [&#x27;OPENBLAS_NUM_THREADS&#x27;,&#x27;MKL_NUM_THREADS&#x27;,&#x27;OMP_NUM_THREADS&#x27;]:
+    os.environ[var]=&#x27;1&#x27;
+import numpy as np
+import pandas as pd
+from sklearn.metrics import roc_auc_score as auc
+from sklearn.linear_model import LogisticRegression
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import make_pipeline
+from sklearn.model_selection import StratifiedKFold, cross_val_score
+from IPython.display import display
+root=next(p for p in [Path.cwd(),*Path.cwd().parents] if (p/&#x27;experiments/rfq480/pqfm.npy&#x27;).exists())
+out=root/&#x27;experiments/rfq480&#x27;
+t=pd.read_csv(out/&#x27;trace_predictions.csv&#x27;)
+X=pd.read_csv(out/&#x27;X.csv&#x27;)
+H=np.load(out/&#x27;pqfm.npy&#x27;)
+E=np.load(out/&#x27;ideal_approx.npy&#x27;).reshape(480,-1)
+S=np.load(out/&#x27;standard_errors.npy&#x27;)
+y=t.y.values
+b=t.batch.values
+assert E.shape==H.shape==S.shape==(480,387)
+assert (t.event==np.arange(480)).all()
+scored=t.dropna()
+assert np.array_equal(scored.index,np.arange(190,480))
+names=[&#x27;classical&#x27;,&#x27;simulation&#x27;,&#x27;hardware&#x27;,&#x27;combined&#x27;]
+print(&#x27;Test events&#x27;,len(scored))
+display(pd.DataFrame([{&#x27;day&#x27;:k,&#x27;rows&#x27;:len(g),**{n:auc(g.y,g[n]) for n in names}}
+                     for k,g in list(scored.groupby(&#x27;day&#x27;))+[(&#x27;pooled&#x27;,scored)]]).round(4))</pre></details>
+<pre>Test events 290
+</pre>
+<div><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>day</th>
+      <th>rows</th>
+      <th>classical</th>
+      <th>simulation</th>
+      <th>hardware</th>
+      <th>combined</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>3</td>
+      <td>50</td>
+      <td>0.8095</td>
+      <td>0.8175</td>
+      <td>0.7877</td>
+      <td>0.8591</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>4</td>
+      <td>60</td>
+      <td>0.7429</td>
+      <td>0.7097</td>
+      <td>0.6446</td>
+      <td>0.6903</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>5</td>
+      <td>60</td>
+      <td>0.7098</td>
+      <td>0.7690</td>
+      <td>0.6339</td>
+      <td>0.6875</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>6</td>
+      <td>60</td>
+      <td>0.7523</td>
+      <td>0.8054</td>
+      <td>0.5068</td>
+      <td>0.6810</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>7</td>
+      <td>60</td>
+      <td>0.8069</td>
+      <td>0.7474</td>
+      <td>0.5280</td>
+      <td>0.7783</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>pooled</td>
+      <td>290</td>
+      <td>0.7605</td>
+      <td>0.7667</td>
+      <td>0.6126</td>
+      <td>0.7302</td>
+    </tr>
+  </tbody>
+</table></div>
+<h2>1. The comparison that matters is across requests</h2>
+<p>For each column, calculate the correlation of the hardware and reference estimates across 480 events. The pooled correlation mixes different axes and qubits with very different baselines. A device could return almost the same baseline for each request and still score highly on that pooled measure.</p>
+<p>Compare each reference column&#x27;s standard deviation across requests to its typical uncertainty on IBM (root mean square of the returned standard errors). This comparison measures the scale of the problem. It is not a bound on prediction accuracy from all 387 columns together.</p>
+<details><summary>Python cell [2]</summary><pre>z=E-E.mean(0)
+h=H-H.mean(0)
+corr=(z*h).sum(0)/np.sqrt((z*z).sum(0)*(h*h).sum(0))
+reference_sd=E.std(0)
+uncertainty=np.sqrt(np.mean(S**2,axis=0))
+print(&#x27;Pooled correlation&#x27;,round(np.corrcoef(E.ravel(),H.ravel())[0,1],4))
+print(&#x27;Median within-feature correlation&#x27;,round(np.median(corr),4))
+print(&#x27;Median slope of hardware on reference&#x27;,round(np.median((z*h).sum(0)/(z*z).sum(0)),4))
+print(&#x27;Median reference variation&#x27;,round(np.median(reference_sd),5))
+print(&#x27;Median RMS standard error&#x27;,round(np.median(uncertainty),5))
+print(&#x27;Features with RMS error above reference variation&#x27;,int(sum(uncertainty&gt;reference_sd)),&#x27;of&#x27;,H.shape[1])</pre></details>
+<pre>Pooled correlation 0.9256
+Median within-feature correlation 0.3627
+Median slope of hardware on reference 0.5908
+Median reference variation 0.02563
+Median RMS standard error 0.03305
+Features with RMS error above reference variation 290 of 387
+</pre>
+<h2>2. Can we identify the originating job?</h2>
+<p>The classifier sees examples of each of the eight jobs during training. It predicts the job number on held-out requests, without seeing the outcome. All jobs contain 60 requests, so a uniform guess has 12.5% accuracy. The last column describes how much of the total column-centered variation is due to differences in job means. This fraction is descriptive and depends on the column scales.</p>
+<p>Identifying the job does not prove label leakage. We did not repeat the same requests in multiple batches or run a null control in this extension.</p>
+<details><summary>Python cell [3]</summary><pre>cv=StratifiedKFold(5,shuffle=True,random_state=11)
+def lr(C):
+    return make_pipeline(StandardScaler(),LogisticRegression(C=C,max_iter=1000))
+stats=[]
+for name,A in [(&#x27;classical&#x27;,X.values),(&#x27;simulation&#x27;,E),(&#x27;hardware&#x27;,H)]:
+    acc=cross_val_score(lr(.1),A,b,cv=cv)
+    centered=A-A.mean(0)
+    byjob=np.stack([centered[b==j].mean(0) for j in range(1,9)])
+    stats.append(dict(input=name,job_accuracy=acc.mean(),between_job_fraction=np.mean(byjob**2)/np.mean(centered**2)))
+pd.DataFrame(stats).to_csv(out/&#x27;diagnostic_job_identification.csv&#x27;,index=False)
+display(pd.DataFrame(stats).round(4))</pre></details>
+<div><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>input</th>
+      <th>job_accuracy</th>
+      <th>between_job_fraction</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>classical</td>
+      <td>0.1229</td>
+      <td>0.0126</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>simulation</td>
+      <td>0.1271</td>
+      <td>0.0133</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>hardware</td>
+      <td>1.0000</td>
+      <td>0.2972</td>
+    </tr>
+  </tbody>
+</table></div>
+<h2>3. What happens if we change one condition?</h2>
+<p>For this sensitivity check, keep a single logistic regression and regularization strength fixed. This makes the inputs the main change. The original study selected between models for each window. These diagnostic AUCs are separate from the published-style backtest above.</p>
+<p>First simulate finite measurement counts by drawing independent plus/minus outcomes with probabilities from the approximate ideal circuit. This simplified model excludes gate errors, drift, readout mitigation and correlations between observables. It is a scale check, not a reconstruction of IBM&#x27;s noise.</p>
+<p>Then remove a mean offset for each job. Estimate each offset from the 173 training rows only and apply the same offset to that job&#x27;s held-out rows. This can also remove genuine data differences by chance. It is not equivalent to a job-purged test.</p>
+<details><summary>Python cell [4]</summary><pre>windows=pd.read_csv(out/&#x27;pred_hardware_0.csv&#x27;).groupby(&#x27;block_start&#x27;,sort=True)
+def roll(A,center=False):
+    pred=np.full(len(A),np.nan)
+    for start,g in windows:
+        train=np.arange(int(g.train_start.iloc[0]),int(g.train_end_exclusive.iloc[0]))
+        test=g.i.values
+        assert len(train)==173 and train.max()&lt;test.min()
+        F=A
+        if center:
+            offsets=np.stack([A[train[b[train]==j]].mean(0) for j in range(1,9)])
+            F=A-offsets[b-1]
+        pred[test]=lr(.01).fit(F[train],y[train]).predict_proba(F[test])[:,1]
+    return auc(y[190:],pred[190:])
+checks=[]
+for name,A in [(&#x27;classical&#x27;,X.values),(&#x27;simulation&#x27;,E),(&#x27;hardware&#x27;,H),(&#x27;combined&#x27;,np.column_stack([X.values,H]))]:
+    checks.append(dict(input=name,unaltered=roll(A),job_means_removed=roll(A,True)))
+pd.DataFrame(checks).to_csv(out/&#x27;diagnostic_centering.csv&#x27;,index=False)
+display(pd.DataFrame(checks).round(4))
+rng=np.random.default_rng(42)
+def sampling_trials(shots):
+    return np.array([roll(2*rng.binomial(shots,(1+E)/2)/shots-1) for _ in range(30)])
+rows=[]
+trials={}
+for shots in [1024,4096]:
+    a=sampling_trials(shots)
+    trials[str(shots)]=a
+    rows.append(dict(shots=shots,mean_auc=a.mean(),trial_sd=a.std(ddof=1),minimum=a.min(),maximum=a.max()))
+pd.DataFrame(trials).to_csv(out/&#x27;diagnostic_trials.csv&#x27;,index=False)
+pd.DataFrame(rows).to_csv(out/&#x27;diagnostic_sampling.csv&#x27;,index=False)
+display(pd.DataFrame(rows).round(4))</pre></details>
+<div><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>input</th>
+      <th>unaltered</th>
+      <th>job_means_removed</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>classical</td>
+      <td>0.7553</td>
+      <td>0.7421</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>simulation</td>
+      <td>0.7613</td>
+      <td>0.7482</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>hardware</td>
+      <td>0.6305</td>
+      <td>0.6049</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>combined</td>
+      <td>0.7025</td>
+      <td>0.6787</td>
+    </tr>
+  </tbody>
+</table></div>
+<div><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>shots</th>
+      <th>mean_auc</th>
+      <th>trial_sd</th>
+      <th>minimum</th>
+      <th>maximum</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>1024</td>
+      <td>0.7113</td>
+      <td>0.0167</td>
+      <td>0.6799</td>
+      <td>0.7465</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>4096</td>
+      <td>0.7460</td>
+      <td>0.0130</td>
+      <td>0.7138</td>
+      <td>0.7685</td>
+    </tr>
+  </tbody>
+</table></div>
+<h2>4. How did the original model selection change?</h2>
+<p>Adding 387 columns to the 84 originals gives 471 inputs for 173 training rows. A larger model can learn incidental patterns, and model selection can also change. Inspect how many blocks each method won on training cross-validation. The small number of test days and the lack of replicate jobs limit causal interpretation.</p>
+<details><summary>Python cell [5]</summary><pre>counts={}
+for n in names:
+    p=pd.read_csv(out/f&#x27;pred_{n}_0.csv&#x27;).drop_duplicates(&#x27;block_start&#x27;)
+    counts[n]=p.model.value_counts()
+display(pd.DataFrame(counts).fillna(0).astype(int))</pre></details>
+<div><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>classical</th>
+      <th>simulation</th>
+      <th>hardware</th>
+      <th>combined</th>
+    </tr>
+    <tr>
+      <th>model</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>LR</th>
+      <td>11</td>
+      <td>15</td>
+      <td>13</td>
+      <td>5</td>
+    </tr>
+    <tr>
+      <th>XGB</th>
+      <td>5</td>
+      <td>1</td>
+      <td>3</td>
+      <td>11</td>
+    </tr>
+  </tbody>
+</table></div>
+</section>
+</html>

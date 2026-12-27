@@ -1,0 +1,21 @@
+2026-12-27T08:43:22+00:00 Fitting classical, gap 0 days, training 173, blocks 19.
+2026-12-27T08:43:58+00:00 classical, 0 days, {'pooled_auc': 0.7604526275412351, 'median_day_auc': 0.7522624434389141, 'n': 290}
+2026-12-27T08:43:58+00:00 Fitting classical, gap 1 days, training 173, blocks 19.
+2026-12-27T08:44:30+00:00 classical, 1 days, {'pooled_auc': 0.662905604719764, 'median_day_auc': 0.6925126237786084, 'n': 233}
+2026-12-27T08:44:30+00:00 Fitting classical, gap 2 days, training 173, blocks 19.
+2026-12-27T08:45:02+00:00 classical, 2 days, {'pooled_auc': 0.7527078167819392, 'median_day_auc': 0.7971938775510204, 'n': 176}
+2026-12-27T08:45:02+00:00 Fitting simulation, gap 0 days, training 173, blocks 19.
+2026-12-27T08:47:55+00:00 simulation, 0 days, {'pooled_auc': 0.7666858457997698, 'median_day_auc': 0.7689732142857143, 'n': 290}
+2026-12-27T08:47:55+00:00 Fitting simulation, gap 1 days, training 173, blocks 19.
+2026-12-27T08:50:12+00:00 simulation, 1 days, {'pooled_auc': 0.75, 'median_day_auc': 0.7813211697722566, 'n': 233}
+2026-12-27T08:50:12+00:00 Fitting simulation, gap 2 days, training 173, blocks 19.
+2026-12-27T08:51:55+00:00 simulation, 2 days, {'pooled_auc': 0.7921179694636565, 'median_day_auc': 0.8112244897959185, 'n': 176}
+2026-12-27T09:09:16+00:00 Median feature correlation 0.36274
+2026-12-27T09:09:16+00:00 Fitting hardware, gap 0 days, training 173, blocks 19.
+2026-12-27T09:11:42+00:00 hardware, 0 days, {'pooled_auc': 0.6125815113156885, 'median_day_auc': 0.6339285714285714, 'n': 290}
+2026-12-27T09:11:42+00:00 Fitting hardware, gap 1 days, training 173, blocks 19.
+2026-12-27T09:13:33+00:00 hardware, 1 days, {'pooled_auc': 0.5797935103244838, 'median_day_auc': 0.5842798965740141, 'n': 233}
+2026-12-27T09:13:33+00:00 Fitting hardware, gap 2 days, training 173, blocks 19.
+2026-12-27T09:14:57+00:00 hardware, 2 days, {'pooled_auc': 0.6130758188698943, 'median_day_auc': 0.6224489795918368, 'n': 176}
+2026-12-27T09:14:57+00:00 Fitting combined, gap 0 days, training 173, blocks 19.
+2026-12-27T09:17:25+00:00 combined, 0 days, {'pooled_auc': 0.7301975450709628, 'median_day_auc': 0.6902857142857143, 'n': 290}

@@ -1,12 +1,50 @@
-# Faryad Quantum Hardware Audit & Live `ibm_fez` Synthetic RFQ Study
+# Quantum feature maps for fill prediction on IBM Fez
 
-Computational reproduction of **M. Faryad (2026)**, *"A null-circuit protocol for testing hardware quantum machine learning claims"* (`arXiv:2610.41268v1`), paired with an **original 320-event live quantum hardware audit** on synthetic RFQ bond-style fill-probability data executed on IBM's 156-qubit Heron r2 processor (`ibm_fez`).
+[**Read the comparative report (PDF)**](docs/rfq480/RFQ480.pdf) · [LaTeX and figures](docs/rfq480) · [Evidence and logs](experiments/rfq480) · [Job ledger](experiments/rfq480/jobs.csv)
 
-Full compiled experimental report: [`docs/Faryad_Final_Experimental_Report.pdf`](docs/Faryad_Final_Experimental_Report.pdf)
+This repository contains a reproduction of [Muhammad Faryad's analysis](docs/2610.41268v1.pdf) using his archived Binance results and two independent IBM hardware experiments on synthetic requests for quote (RFQs).
 
----
+## RFQ480 results · 27 December 2026
 
-## Summary of Findings
+Eight jobs on `ibm_fez` measured 480 new requests using 129 qubits. Each request produced 387 expectation values and their standard errors. IBM billed **528 seconds**. A second retrieval by job ID matched all 40,320 input values and all 185,760 estimates and standard errors.
+
+![Zero-gap AUC in the archived Binance run and both synthetic RFQ runs](docs/rfq480/figures/cohorts.png)
+
+| Zero-gap test AUC | Faryad / Binance | RFQ320 | RFQ480 |
+|---|---:|---:|---:|
+| Test requests | 640 | 203 | 290 |
+| Original inputs | 0.5830 | 0.7104 | 0.7605 |
+| Ideal circuit | 0.5926 | 0.7067 | 0.7667 |
+| Randomized hardware | 0.5697 | 0.5567 | 0.6126 |
+| Original + hardware | — | 0.6289 | 0.7302 |
+
+Compare models within each cohort. The latest experiment measured randomized hardware features only. The earlier studies included chronological and zero-input controls. RFQ480 used an approximate noiseless reference, checked against exact calculations on two requests.
+
+Hardware alone scored 0.1479 below the original inputs on the same 290 predictions. In 290 of 387 feature columns, measurement uncertainty exceeded the simulated variation across requests. An eight-class classifier identified job membership with 100% accuracy on held-out rows from the same jobs. This does not by itself establish outcome leakage. See the report for sampling trials, the job-centering check, test-day sensitivity and limitations.
+
+### Review the evidence
+
+1. [Hardware notebook](notebooks/RFQ480_01_Hardware.ipynb) and [execution log](experiments/rfq480/execution.log), including the failed submission and reconciliation for batch 7.
+2. [Verification notebook](notebooks/RFQ480_02_Verification.ipynb), [measurement matrix](experiments/rfq480/pqfm.csv), [standard errors](experiments/rfq480/standard_errors.csv) and [event-to-job trace](experiments/rfq480/trace_predictions.csv).
+3. [Backtest notebook](notebooks/RFQ480_03_Backtest.ipynb), [analysis log](experiments/rfq480/analysis.log) and [all AUC results](experiments/rfq480/scores.csv).
+4. [Diagnostic notebook](notebooks/RFQ480_04_Diagnosis.ipynb), [sampling trials](experiments/rfq480/diagnostic_trials.csv) and [job identification](experiments/rfq480/diagnostic_job_identification.csv).
+
+Download the [offline reading copy](experiments/rfq480/notebooks.html) to view all four executed notebooks without running Python. For local checks use Python 3.11 from the repository root.
+
+```sh
+python -m pip install -r experiments/rfq480/requirements-review.txt
+python scripts/rfq480_verify.py
+python docs/rfq480/figures.py
+```
+
+These checks use saved records and require no IBM credentials. [Report build instructions](docs/rfq480/README.md) cover compilation and data sources. The live launcher is separate and can consume QPU time.
+
+## Earlier experiments · 17 December 2026
+
+[Original 320-event report and archived Binance reproduction](docs/Faryad_Final_Experimental_Report.pdf)
+
+
+### Earlier findings
 
 | Metric / Dimension | Exp. A: Binance Reproduction (Colab) | Exp. B: Synthetic RFQs (Live `ibm_fez`) |
 |---|---|---|
@@ -23,7 +61,7 @@ Full compiled experimental report: [`docs/Faryad_Final_Experimental_Report.pdf`]
 
 ---
 
-## Live IBM Quantum Hardware Proof (`ibm_fez`)
+### RFQ320 hardware evidence (`ibm_fez`)
 
 All **17 live hardware jobs** ran on `ibm_fez` (129-qubit PQFM `longer` circuit, `3,072` CZ gates, depth `48`, `1,024` shots, TREX + Pauli twirling) with a total QPU usage of **`1,089.0s` (`18.15 min`)** across 3 free-tier IBM Quantum accounts (each strictly `< 600s` / `10.00 min`):
 
@@ -38,7 +76,7 @@ Every verifiable IBM Job ID, UTC timestamp, calibration snapshot, and `.npy` exp
 
 ---
 
-## Repository Structure
+### Earlier experiment files
 
 ```text
 Faryad/
@@ -71,7 +109,7 @@ Faryad/
 
 ---
 
-## Reproducing Locally
+### Reproducing the earlier results
 
 1. **Rebuild the final PDF report** from archived outputs (no QPU time required):
    ```bash

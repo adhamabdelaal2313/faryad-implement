@@ -1,0 +1,8 @@
+# Leave archived RFQ480 evidence byte-for-byte intact on all platforms.
+experiments/rfq480/** -text whitespace=cr-at-eol
+notebooks/RFQ480_*.ipynb -text whitespace=cr-at-eol
+*.qpy binary
+*.npy binary
+*.npz binary
+*.pdf binary
+*.png binary

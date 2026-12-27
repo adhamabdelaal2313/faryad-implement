@@ -1,0 +1,14 @@
+{
+  "batch": 7,
+  "key": 1,
+  "backend": "ibm_fez",
+  "before": {
+    "usage_consumed_seconds": 495,
+    "usage_limit_seconds": 600,
+    "usage_remaining_seconds": 105
+  },
+  "submitted": "2026-12-27T08:50:46+00:00",
+  "status": "submitting",
+  "calibration": "2026-12-27 09:51:07+02:00",
+  "input_sha256": "cf15d05e851669590c4757db0d37eaaa158f7e780efaef013fd7011a53eed715"
+}

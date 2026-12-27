@@ -1,0 +1,26 @@
+{
+  "caller": "qiskit_ibm_runtime~estimator.py",
+  "qiskit_version": "qiskit_ibm_runtime-0.48.0,qiskit-2.5.1*",
+  "timestamps": {
+    "created": "2026-12-27T08:45:42.81361Z",
+    "finished": "2026-12-27T08:48:07.497752Z",
+    "running": "2026-12-27T08:45:44.197327Z"
+  },
+  "usage": {
+    "qpu_charge_time_seconds": 66,
+    "value": 1.087112,
+    "unit": "resource_units",
+    "status": "complete",
+    "details": [
+      {
+        "value": 1.087112,
+        "unit": "resource_units",
+        "metric": {
+          "id": "caffe3ca-729c-5750-8777-df63bbf8bfd9",
+          "value": 66
+        }
+      }
+    ]
+  },
+  "circuits_execution_time_ns": 57301413632
+}

@@ -1,0 +1,18 @@
+{
+  "job_id": "dcoda3u3bgfs73dvvis0",
+  "backend": "ibm_fez",
+  "checked": "2026-12-27T09:09:11+00:00",
+  "inputs_equal": true,
+  "circuit_equal": true,
+  "observable_count": 387,
+  "expectations_equal": true,
+  "errors_equal": true,
+  "job_calibration": "2026-12-27 10:36:59+02:00",
+  "native_shape": [
+    387,
+    60
+  ],
+  "tags": [
+    "rfq480-data-8"
+  ]
+}

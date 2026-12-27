@@ -1,0 +1,11 @@
+{
+  "tol": 1e-06,
+  "events": [
+    0,
+    479
+  ],
+  "max_error_checked": 9.043562345656397e-06,
+  "mean_error_checked": 1.1761003782378735e-06,
+  "max_bound": 0.0021459710289493433,
+  "J_sha256": "0ea7d350ce5c0b796ea4a847d46405f8ade8a15b54a70131d08b8b2204cfa593"
+}

@@ -1,0 +1,55 @@
+2026-12-27T08:48:58+00:00  Job 3 dcod0sm3bgfs73dvv760 RUNNING
+2026-12-27T08:49:29+00:00  Read failed (InvalidAccountError, cause ConnectionError), attempt 1 of 8.
+2026-12-27T08:50:13+00:00  Job 3 dcod0sm3bgfs73dvv760 DONE
+2026-12-27T08:50:38+00:00  Job 3 verified, 66.0 seconds charged. Key 2 has 138 seconds left.
+2026-12-27T08:50:46+00:00  Sending job 7 on key 1. Only 60 sets of 84 scaled inputs, no targets.
+2026-12-27T08:51:13+00:00  Notebook cell 11 stopped (CellExecutionError).
+2026-12-27T08:51:31+00:00  Read failed (AccountNotFoundError, cause NoneType), attempt 1 of 8.
+2026-12-27T08:51:35+00:00  Read failed (AccountNotFoundError, cause NoneType), attempt 2 of 8.
+2026-12-27T08:51:43+00:00  Read failed (AccountNotFoundError, cause NoneType), attempt 3 of 8.
+2026-12-27T08:51:55+00:00  Read failed (AccountNotFoundError, cause NoneType), attempt 4 of 8.
+2026-12-27T08:52:11+00:00  Read failed (AccountNotFoundError, cause NoneType), attempt 5 of 8.
+2026-12-27T08:52:31+00:00  Read failed (AccountNotFoundError, cause NoneType), attempt 6 of 8.
+2026-12-27T08:52:51+00:00  Read failed (AccountNotFoundError, cause NoneType), attempt 7 of 8.
+2026-12-27T08:53:11+00:00  Read failed (AccountNotFoundError, cause NoneType), attempt 8 of 8.
+2026-12-27T08:56:01+00:00  IBM reconciliation of job 7. Remaining time 105 s.
+2026-12-27T08:56:28+00:00  IBM reconciliation of job 7. Remaining time 105 s.
+2026-12-27T08:56:30+00:00  IBM returned 0 jobs with tag rfq480-data-7.
+After IBMRuntimeError, job 7 had no IBM ID. Checked key 1 history twice, unchanged usage, zero matching
+    tags. Archived unaccepted_attempt_1.json before retry. AccountNotFoundError in separate readback
+    script was from blank lines in key list, now filtered.
+2026-12-27T08:57:08+00:00  Checking key 1 for access and available time.
+2026-12-27T08:57:20+00:00  Key 1, ibm_fez operational, 0 pending, 105 seconds available.
+2026-12-27T08:57:22+00:00  Circuit ready. 129 qubits, 84 parameters, 3072 CZ gates, two-qubit depth 48,
+    387 observables.
+2026-12-27T08:57:26+00:00  Sending job 7 on key 1. Only 60 sets of 84 scaled inputs, no targets.
+2026-12-27T08:57:30+00:00  Job 7 accepted as dcod5ucs3rfc73bhp0o0
+2026-12-27T08:57:30+00:00  Checking key 2 for access and available time.
+2026-12-27T08:57:51+00:00  Key 2, ibm_fez operational, 0 pending, 138 seconds available.
+2026-12-27T08:57:59+00:00  Sending job 6 on key 2. Only 60 sets of 84 scaled inputs, no targets.
+2026-12-27T08:58:02+00:00  Job 6 accepted as dcod66e3bgfs73dvvepg
+2026-12-27T08:58:02+00:00  Checking key 3 for access and available time.
+2026-12-27T08:58:18+00:00  Key 3, ibm_fez operational, 0 pending, 270 seconds available.
+2026-12-27T08:58:24+00:00  Sending job 2 on key 3. Only 60 sets of 84 scaled inputs, no targets.
+2026-12-27T08:58:27+00:00  Job 2 accepted as dcod6csf4m3s73clo73g
+2026-12-27T08:58:28+00:00  Job 7 dcod5ucs3rfc73bhp0o0 RUNNING
+2026-12-27T09:00:00+00:00  Job 7 dcod5ucs3rfc73bhp0o0 DONE
+2026-12-27T09:00:02+00:00  Job 7 verified, 66.0 seconds charged. Key 1 has 39 seconds left.
+2026-12-27T09:00:05+00:00  Job 6 dcod66e3bgfs73dvvepg RUNNING
+2026-12-27T09:01:23+00:00  Job 6 dcod66e3bgfs73dvvepg DONE
+2026-12-27T09:01:28+00:00  Job 6 verified, 66.0 seconds charged. Key 2 has 72 seconds left.
+2026-12-27T09:01:28+00:00  Job 2 dcod6csf4m3s73clo73g RUNNING
+2026-12-27T09:03:32+00:00  Job 2 dcod6csf4m3s73clo73g DONE
+2026-12-27T09:03:37+00:00  Job 2 verified, 66.0 seconds charged. Key 3 has 204 seconds left.
+2026-12-27T09:03:41+00:00  Sending job 5 on key 3. Only 60 sets of 84 scaled inputs, no targets.
+2026-12-27T09:03:43+00:00  Job 5 accepted as dcod8rhkg2os73ers530
+2026-12-27T09:03:43+00:00  Job 5 dcod8rhkg2os73ers530 QUEUED
+2026-12-27T09:03:58+00:00  Job 5 dcod8rhkg2os73ers530 RUNNING
+2026-12-27T09:06:16+00:00  Job 5 dcod8rhkg2os73ers530 DONE
+2026-12-27T09:06:20+00:00  Job 5 verified, 66.0 seconds charged. Key 3 has 138 seconds left.
+2026-12-27T09:06:22+00:00  Sending job 8 on key 3. Only 60 sets of 84 scaled inputs, no targets.
+2026-12-27T09:06:24+00:00  Job 8 accepted as dcoda3u3bgfs73dvvis0
+2026-12-27T09:06:24+00:00  Job 8 dcoda3u3bgfs73dvvis0 QUEUED
+2026-12-27T09:06:40+00:00  Job 8 dcoda3u3bgfs73dvvis0 RUNNING
+2026-12-27T09:09:00+00:00  Job 8 dcoda3u3bgfs73dvvis0 DONE
+2026-12-27T09:09:02+00:00  Job 8 verified, 66.0 seconds charged. Key 3 has 72 seconds left.

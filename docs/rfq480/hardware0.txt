@@ -1,0 +1,55 @@
+2026-12-26T18:02:55+00:00  Selected 60 new RFQs per day for days 0 through 7. Previous 320 encodings
+    match. No pilot or audit row reused.
+2026-12-26T18:06:39+00:00  Read failed (InvalidAccountError, cause ConnectionError), attempt 1 of 5.
+2026-12-26T18:06:44+00:00  Read failed (InvalidAccountError, cause ConnectionError), attempt 2 of 5.
+2026-12-26T18:06:53+00:00  Read failed (InvalidAccountError, cause ConnectionError), attempt 3 of 5.
+2026-12-26T18:07:06+00:00  Read failed (InvalidAccountError, cause ConnectionError), attempt 4 of 5.
+2026-12-26T18:08:15+00:00  Read failed (InvalidAccountError, cause ConnectTimeout), attempt 5 of 5.
+2026-12-26T18:08:16+00:00  Notebook cell 5 stopped (CellExecutionError).
+2026-12-26T18:14:04+00:00  Read failed (InvalidAccountError, cause ConnectionError), attempt 1 of 12.
+2026-12-26T18:14:49+00:00  Read failed (ConnectionError, cause NoneType), attempt 2 of 12.
+2026-12-26T18:16:40+00:00  Read failed (InvalidAccountError, cause ReadTimeout), attempt 3 of 12.
+2026-12-26T18:17:26+00:00  Read failed (ConnectionError, cause NoneType), attempt 4 of 12.
+2026-12-26T18:17:55+00:00  Read failed (InvalidAccountError, cause ConnectionError), attempt 5 of 12.
+2026-12-26T18:18:28+00:00  Read failed (InvalidAccountError, cause ConnectionError), attempt 6 of 12.
+2026-12-26T18:19:02+00:00  Read failed (InvalidAccountError, cause ConnectionError), attempt 7 of 12.
+2026-12-26T18:21:01+00:00  Read failed (ConnectionError, cause NoneType), attempt 8 of 12.
+2026-12-26T18:21:22+00:00  Read failed (InvalidAccountError, cause ConnectionError), attempt 9 of 12.
+2026-12-26T18:22:56+00:00  Read failed (InvalidAccountError, cause ReadTimeout), attempt 10 of 12.
+2026-12-26T18:26:37+00:00  Key 1, ibm_fez operational, 0 pending, 237 seconds available.
+2026-12-26T18:26:52+00:00  Read failed (ConnectionError, cause NoneType), attempt 1 of 12.
+2026-12-26T18:28:11+00:00  Read failed (InvalidAccountError, cause ReadTimeout), attempt 2 of 12.
+2026-12-26T18:28:32+00:00  Read failed (InvalidAccountError, cause ConnectionError), attempt 3 of 12.
+2026-12-26T18:30:22+00:00  Key 2, ibm_fez operational, 1 pending, 204 seconds available.
+2026-12-26T18:30:45+00:00  Read failed (InvalidAccountError, cause ConnectionError), attempt 1 of 12.
+2026-12-26T18:31:52+00:00  Read failed (InvalidAccountError, cause ReadTimeout), attempt 2 of 12.
+2026-12-26T18:32:15+00:00  Read failed (InvalidAccountError, cause ConnectionError), attempt 3 of 12.
+2026-12-26T18:32:30+00:00  Read failed (InvalidAccountError, cause ConnectionError), attempt 4 of 12.
+2026-12-26T18:32:59+00:00  Read failed (InvalidAccountError, cause ConnectionError), attempt 5 of 12.
+2026-12-26T18:34:24+00:00  Read failed (InvalidAccountError, cause ReadTimeout), attempt 6 of 12.
+2026-12-26T18:35:10+00:00  Read failed (InvalidAccountError, cause ConnectionError), attempt 7 of 12.
+2026-12-26T18:35:31+00:00  Read failed (InvalidAccountError, cause ConnectionError), attempt 8 of 12.
+2026-12-26T18:36:03+00:00  Read failed (InvalidAccountError, cause ConnectionError), attempt 9 of 12.
+2026-12-26T18:36:24+00:00  Read failed (InvalidAccountError, cause ConnectionError), attempt 10 of 12.
+2026-12-26T18:36:45+00:00  Read failed (InvalidAccountError, cause ConnectionError), attempt 11 of 12.
+2026-12-26T18:37:06+00:00  Read failed (InvalidAccountError, cause ConnectionError), attempt 12 of 12.
+2026-12-26T18:37:06+00:00  Notebook cell 5 stopped (CellExecutionError).
+2026-12-27T08:41:38+00:00  Checking key 1 for access and available time.
+2026-12-27T08:41:53+00:00  Key 1, ibm_fez operational, 0 pending, 237 seconds available.
+2026-12-27T08:41:56+00:00  Circuit ready. 129 qubits, 84 parameters, 3072 CZ gates, two-qubit depth 48,
+    387 observables.
+2026-12-27T08:41:59+00:00  Sending job 1 on key 1. Only 60 sets of 84 scaled inputs, no targets.
+2026-12-27T08:42:01+00:00  Job 1 accepted as dcocum1kg2os73errmjg
+2026-12-27T08:42:01+00:00  Job 1 dcocum1kg2os73errmjg QUEUED
+2026-12-27T08:42:16+00:00  Job 1 dcocum1kg2os73errmjg RUNNING
+2026-12-27T08:44:55+00:00  Job 1 dcocum1kg2os73errmjg DONE
+2026-12-27T08:45:29+00:00  Job 1 verified, 66.0 seconds charged. Key 1 has 171 seconds left.
+2026-12-27T08:45:36+00:00  Sending job 4 on key 1. Only 60 sets of 84 scaled inputs, no targets.
+2026-12-27T08:45:43+00:00  Job 4 accepted as dcod0dkf4m3s73clnv30
+2026-12-27T08:45:43+00:00  Checking key 2 for access and available time.
+2026-12-27T08:46:19+00:00  Key 2, ibm_fez operational, 0 pending, 204 seconds available.
+2026-12-27T08:46:29+00:00  Sending job 3 on key 2. Only 60 sets of 84 scaled inputs, no targets.
+2026-12-27T08:46:43+00:00  Job 3 accepted as dcod0sm3bgfs73dvv760
+2026-12-27T08:46:45+00:00  Job 4 dcod0dkf4m3s73clnv30 RUNNING
+2026-12-27T08:48:41+00:00  Job 4 dcod0dkf4m3s73clnv30 DONE
+2026-12-27T08:48:57+00:00  Job 4 verified, 66.0 seconds charged. Key 1 has 105 seconds left.
